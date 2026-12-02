@@ -1,119 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="umtech.fun — Learn medical imaging through clear lessons, practical guides and interactive learning tools.">
-  <meta name="theme-color" content="#071827">
-  <title>umtech.fun | Medical Imaging, Made Clear</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="umtech.fun — Explore medical imaging, radiology technology, ultrasound, MRI, CT, X-ray and exam preparation resources.">
+  <meta name="theme-color" content="#07111f">
+  <title>umtech.fun — Medical Imaging, Made Clear</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="site-shell">
-    <header class="header">
-      <a class="brand" href="#home" aria-label="umtech.fun home">
-        <span class="brand-mark">u<span>+</span></span>
-        <span class="brand-name">umtech<span>.fun</span><small>MEDICAL IMAGING LEARNING</small></span>
-      </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-      <nav class="nav" id="mainNav">
-        <a class="active" href="#home">Home</a>
-        <a href="#modalities">Explore</a>
-        <a href="#learning">Learning tools</a>
-        <a href="#about">About</a>
-        <a class="nav-cta" href="#modalities">Start learning <span>↗</span></a>
-      </nav>
-    </header>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="umtech.fun home">
+      <span class="brand-symbol">u<span>+</span></span>
+      <span class="brand-copy">umtech<span>.fun</span><small>MEDICAL IMAGING LEARNING</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav" id="mainNav">
+      <a href="#home" class="active">Home</a><a href="#ecosystem">Explore</a><a href="#learning">Learning paths</a><a href="#about">About</a>
+      <a class="nav-cta" href="#ecosystem">Start exploring <span>↗</span></a>
+    </nav>
+  </header>
 
-    <main>
-      <section class="hero" id="home">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="pulse"></span> YOUR MEDICAL IMAGING LEARNING SPACE</div>
-          <h1>See beyond the image.<br><span>Understand the science.</span></h1>
-          <p class="hero-description">Build your confidence in medical imaging with clear explanations, practical knowledge and interactive learning — all in one place.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#modalities">Explore modalities <span>→</span></a>
-            <a class="text-link" href="#about">Discover umtech.fun <span>↗</span></a>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-grid"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> MEDICAL IMAGING · KNOWLEDGE · PRACTICE</div>
+        <h1>Understand the image.<br><span>Master the science.</span></h1>
+        <p class="hero-lead">A focused learning space for radiology and medical imaging — from imaging physics and modality fundamentals to protocols, anatomy and exam preparation.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#ecosystem">Explore learning areas <b>→</b></a>
+          <a class="button button-ghost" href="#about">Discover umtech.fun <b>↗</b></a>
+        </div>
+        <div class="hero-note"><span class="note-icon">✦</span><span><strong>Learn with purpose</strong><small>Built for imaging students and healthcare professionals</small></span></div>
+      </div>
+      <div class="hero-visual" aria-label="Abstract medical imaging technology illustration">
+        <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div><div class="visual-orbit orbit-c"></div>
+        <div class="device">
+          <div class="device-top"><span></span><span></span><span></span></div>
+          <div class="device-screen">
+            <div class="screen-grid"></div><div class="scan-sweep"></div>
+            <div class="scan-graphic"><div class="scan-circle"><span>✚</span></div><small>IMAGING SYSTEM<br>KNOWLEDGE BASE</small></div>
+            <div class="screen-status">● LEARNING SYSTEM ONLINE</div><div class="screen-code">UM / 01</div>
           </div>
-          <div class="hero-proof">
-            <div class="proof-icon">✦</div>
-            <p><strong>Learn with purpose</strong><span>For imaging students and professionals</span></p>
-          </div>
+          <div class="device-base"></div>
         </div>
+        <div class="float-chip chip-one"><span>⌁</span><div><b>Imaging physics</b><small>Understand the principles</small></div></div>
+        <div class="float-chip chip-two"><span>◉</span><div><b>Clinical knowledge</b><small>Connect theory to practice</small></div></div>
+        <div class="visual-caption">MEDICAL IMAGING <i></i> 01 / 04</div>
+      </div>
+      <div class="hero-bottom"><span>LEARN</span><i></i><span>EXPLORE</span><i></i><span>ADVANCE</span></div>
+    </section>
 
-        <div class="hero-art" aria-label="Abstract medical imaging illustration">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="scan-ring"></div>
-          <div class="scan-core"><div class="core-cross">✚</div><span>IMAGE<br>INTELLIGENCE</span></div>
-          <div class="floating-card card-top"><span class="mini-icon">⌁</span><div><b>Imaging knowledge</b><small>Connect theory to practice</small></div></div>
-          <div class="floating-card card-bottom"><span class="mini-icon">◉</span><div><b>Explore modalities</b><small>US · X-ray · CT · MRI</small></div></div>
-          <div class="art-caption">MEDICAL IMAGING <span>01 / 04</span></div>
-        </div>
-        <div class="hero-bottom-line"><span>LEARN</span><i></i><span>EXPLORE</span><i></i><span>ADVANCE</span></div>
-      </section>
+    <section class="section ecosystem" id="ecosystem">
+      <div class="section-head">
+        <div><div class="eyebrow light-eyebrow">THE LEARNING ECOSYSTEM</div><h2>Explore. Understand. <span>Advance.</span></h2></div>
+        <p>Focused resources for the subjects that matter in medical imaging. Choose an area to explore its learning topics.</p>
+      </div>
 
-      <section class="section modalities-section" id="modalities">
-        <div class="section-heading">
-          <div><div class="eyebrow dark-eyebrow">EXPLORE THE FIELD</div><h2>One platform. <span>Four modalities.</span></h2></div>
-          <p>Start with the fundamentals, then build your understanding of the technologies used in modern diagnostic imaging.</p>
-        </div>
-        <div class="modality-grid">
-          <a class="modality-card ultrasound" href="#learning">
-            <div class="modality-top"><span class="modality-number">01</span><span class="modality-symbol">〰</span></div>
-            <div class="modality-visual wave-visual"><span></span><span></span><span></span><span></span><span></span></div>
-            <h3>Ultrasound</h3><p>Sound waves, scanning techniques, anatomy and image interpretation.</p><span class="card-link">Explore ultrasound <b>↗</b></span>
-          </a>
-          <a class="modality-card xray" href="#learning">
-            <div class="modality-top"><span class="modality-number">02</span><span class="modality-symbol">✳</span></div>
-            <div class="modality-visual xray-visual"><div class="xray-frame">✣</div></div>
-            <h3>Radiography</h3><p>Positioning, exposure factors, image quality and radiation protection.</p><span class="card-link">Explore X-ray <b>↗</b></span>
-          </a>
-          <a class="modality-card ct" href="#learning">
-            <div class="modality-top"><span class="modality-number">03</span><span class="modality-symbol">◉</span></div>
-            <div class="modality-visual ct-visual"><div class="ct-ring"></div><div class="ct-center"></div></div>
-            <h3>Computed Tomography</h3><p>CT principles, protocols, cross-sectional anatomy and image reconstruction.</p><span class="card-link">Explore CT <b>↗</b></span>
-          </a>
-          <a class="modality-card mri" href="#learning">
-            <div class="modality-top"><span class="modality-number">04</span><span class="modality-symbol">✧</span></div>
-            <div class="modality-visual mri-visual"><div class="mri-tunnel"></div></div>
-            <h3>MRI</h3><p>Magnetism, pulse sequences, safety, parameters and image contrast.</p><span class="card-link">Explore MRI <b>↗</b></span>
-          </a>
-        </div>
-      </section>
+      <div class="feature-grid">
+        <article class="feature-card feature-wide">
+          <div class="feature-icon">⌕</div><div class="feature-kicker">01 / CORE STUDY</div>
+          <h3>Radiology Technology</h3>
+          <p>Explore imaging modalities, image formation, patient positioning, protocols, anatomy and radiation safety.</p>
+          <div class="tag-list"><span>X-Ray</span><span>CT</span><span>MRI</span><span>Ultrasound</span><span>Nuclear Medicine</span></div>
+          <a class="card-action" href="#modalities">Explore modalities <b>↗</b></a>
+          <div class="feature-glow"></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">✧</div><div class="feature-kicker">02 / EXAM PREPARATION</div>
+          <h3>SCFHS Preparation</h3>
+          <p>Structured revision for radiology technology concepts and professional exam readiness.</p>
+          <a class="card-action" href="#exam-prep">View study areas <b>↗</b></a><div class="feature-glow"></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">⌁</div><div class="feature-kicker">03 / SPECIALIZED LEARNING</div>
+          <h3>Ultrasound & ARDMS SPI</h3>
+          <p>Build a stronger foundation in sonography principles, instrumentation, Doppler and image optimization.</p>
+          <a class="card-action" href="#modalities">Explore ultrasound <b>↗</b></a><div class="feature-glow"></div>
+        </article>
+      </div>
+    </section>
 
-      <section class="learning-section" id="learning">
-        <div class="learning-inner">
-          <div class="learning-copy">
-            <div class="eyebrow">LEARNING THAT CONNECTS</div>
-            <h2>From classroom concepts<br>to <span>clinical confidence.</span></h2>
-            <p>Medical imaging is more than operating equipment. Understand the principles behind every scan and develop the knowledge to make better imaging decisions.</p>
-            <a class="button button-light" href="#modalities">Explore learning areas <span>→</span></a>
-          </div>
-          <div class="learning-list">
-            <div class="learning-item"><span>01</span><div><h3>Clear explanations</h3><p>Break down complex imaging concepts into understandable lessons.</p></div><b>↗</b></div>
-            <div class="learning-item"><span>02</span><div><h3>Practical guidance</h3><p>Connect protocols, positioning and parameters with real workflows.</p></div><b>↗</b></div>
-            <div class="learning-item"><span>03</span><div><h3>Exam preparation</h3><p>Strengthen your fundamentals with focused revision and practice.</p></div><b>↗</b></div>
-          </div>
-        </div>
-      </section>
+    <section class="section modalities" id="modalities">
+      <div class="section-head">
+        <div><div class="eyebrow light-eyebrow">IMAGING DISCIPLINES</div><h2>Explore the <span>modalities.</span></h2></div>
+        <p>Browse core and specialized imaging disciplines. Each area connects the underlying science with practical imaging knowledge.</p>
+      </div>
+      <div class="modality-grid">
+        <details class="modality-card"><summary><span class="modality-no">01</span><span class="modality-art wave-art">〰</span><h3>Ultrasound</h3><p>Sonography, Doppler, anatomy and instrumentation.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Ultrasound physics</span><span>ARDMS SPI preparation</span><span>Scanning principles & anatomy</span><span>Protocols and image optimization</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">02</span><span class="modality-art xray-art">✳</span><h3>X-Ray</h3><p>Radiographic positioning, exposure and image quality.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>X-ray production</span><span>Exposure factors</span><span>Radiographic positioning</span><span>Image quality & radiation protection</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">03</span><span class="modality-art ct-art">◉</span><h3>CT Scan</h3><p>Cross-sectional imaging, protocols and reconstruction.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>CT principles & generations</span><span>Image reconstruction</span><span>Cross-sectional anatomy</span><span>Scanning protocols</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">04</span><span class="modality-art mri-art">✧</span><h3>MRI</h3><p>Magnetic resonance physics, sequences and safety.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>MRI physics</span><span>Pulse sequences</span><span>Brain, body & cardiac protocols</span><span>Patient and equipment safety</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">05</span><span class="modality-art nuclear-art">⚛</span><h3>Nuclear Medicine</h3><p>Radiopharmaceuticals, tracers and PET imaging.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Radiopharmaceuticals</span><span>Gamma camera principles</span><span>PET and SPECT</span><span>Radiation protection</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">06</span><span class="modality-art dexa-art">⌁</span><h3>DEXA Scan</h3><p>Bone mineral density and dual-energy absorptiometry.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Bone density principles</span><span>Scan positioning</span><span>T-score and Z-score</span><span>Quality control</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">07</span><span class="modality-art fluoro-art">◎</span><h3>Fluoroscopy</h3><p>Real-time X-ray imaging and guided procedures.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Fluoroscopic equipment</span><span>Contrast procedures</span><span>Image intensification</span><span>Patient dose management</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">08</span><span class="modality-art mammo-art">◌</span><h3>Mammography</h3><p>Breast imaging, positioning and screening principles.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Breast anatomy</span><span>Standard projections</span><span>Image quality</span><span>Screening principles</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">09</span><span class="modality-art angio-art">⌇</span><h3>Angiography</h3><p>Vascular imaging and interventional procedures.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Vascular anatomy</span><span>Contrast media</span><span>Catheter-based imaging</span><span>Procedure safety</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">10</span><span class="modality-art therapy-art">✣</span><h3>Radiation Therapy</h3><p>Radiotherapy principles, planning and dosimetry.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Radiotherapy equipment</span><span>Treatment planning</span><span>Dosimetry fundamentals</span><span>Patient care</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">11</span><span class="modality-art bio-art">⌬</span><h3>Radiobiology</h3><p>Biological effects of ionizing radiation.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Cellular effects</span><span>Radiation response</span><span>Deterministic and stochastic effects</span><span>Radiation protection</span></div></details>
+        <details class="modality-card"><summary><span class="modality-no">12</span><span class="modality-art pathology-art">⌖</span><h3>Radiographic Pathology</h3><p>Recognizing disease patterns and imaging findings.</p><b class="expand-label">View topics <i>＋</i></b></summary><div class="topic-panel"><span>Common pathologies</span><span>Radiographic appearances</span><span>Differential patterns</span><span>Clinical correlation</span></div></details>
+      </div>
+    </section>
 
-      <section class="about-section section" id="about">
-        <div class="about-mark">u<span>+</span></div>
-        <div class="about-copy"><div class="eyebrow dark-eyebrow">ABOUT UMTECH.FUN</div><h2>Better understanding.<br><span>Better imaging practice.</span></h2><p>umtech.fun is a learning space created to make medical imaging knowledge easier to explore. Whether you are a student taking your first steps or a professional refreshing your knowledge, there is always more to discover.</p></div>
-        <a class="about-link" href="mailto:hello@umtech.fun">Get in touch <span>↗</span></a>
-      </section>
-    </main>
+    <section class="learning-band" id="learning">
+      <div class="learning-grid"></div>
+      <div class="learning-copy"><div class="eyebrow">A CLEARER WAY TO LEARN</div><h2>Connect the science<br>to <span>clinical practice.</span></h2><p>Medical imaging is more than operating equipment. Understand why images look the way they do, how protocols are selected and how safety principles guide every examination.</p><a class="button button-primary" href="#modalities">Browse learning areas <b>→</b></a></div>
+      <div class="learning-points">
+        <article><span>01</span><div><h3>Understand the fundamentals</h3><p>Build a strong foundation in imaging physics, equipment and image formation.</p></div><b>↗</b></article>
+        <article><span>02</span><div><h3>Apply practical knowledge</h3><p>Explore anatomy, patient positioning, protocols and image evaluation.</p></div><b>↗</b></article>
+        <article><span>03</span><div><h3>Prepare with confidence</h3><p>Revise essential topics for professional learning and exam preparation.</p></div><b>↗</b></article>
+      </div>
+    </section>
 
-    <footer class="footer">
-      <a class="brand footer-brand" href="#home"><span class="brand-mark">u<span>+</span></span><span class="brand-name">umtech<span>.fun</span><small>MEDICAL IMAGING LEARNING</small></span></a>
-      <p>Learn. Explore. Advance.</p>
-      <span class="copyright">© <span id="year"></span> umtech.fun. All rights reserved.</span>
-    </footer>
-  </div>
+    <section class="section exam-section" id="exam-prep">
+      <div class="exam-copy"><div class="eyebrow light-eyebrow">PROFESSIONAL DEVELOPMENT</div><h2>Prepare with a <span>clear study path.</span></h2><p>Organize your revision around the knowledge areas used across radiology technology practice.</p></div>
+      <div class="exam-cards">
+        <article><span class="exam-number">A / 01</span><h3>Imaging principles</h3><p>Physics, image production, equipment and image quality.</p></article>
+        <article><span class="exam-number">A / 02</span><h3>Patient care & safety</h3><p>Patient preparation, infection control, radiation protection and safety.</p></article>
+        <article><span class="exam-number">A / 03</span><h3>Procedures & protocols</h3><p>Positioning, modality-specific protocols, anatomy and clinical workflow.</p></article>
+      </div>
+    </section>
+
+    <section class="about-section section" id="about">
+      <div class="about-logo">u<span>+</span></div>
+      <div class="about-copy"><div class="eyebrow light-eyebrow">ABOUT UMTECH.FUN</div><h2>Better understanding.<br><span>Better imaging practice.</span></h2><p>umtech.fun brings medical imaging learning resources together in one focused place. The goal is simple: make complex concepts easier to understand and help learners connect theory with practical imaging knowledge.</p></div>
+      <a class="about-contact" href="mailto:hello@umtech.fun">Contact <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#home"><span class="brand-symbol">u<span>+</span></span><span class="brand-copy">umtech<span>.fun</span><small>MEDICAL IMAGING LEARNING</small></span></a>
+    <p>Learn. Explore. Advance.</p><span class="copyright">© <span id="year"></span> umtech.fun. All rights reserved.</span>
+  </footer>
   <script src="script.js"></script>
 </body>
 </html>
