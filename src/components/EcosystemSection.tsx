@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LanguageLearningStudioCard from "./LanguageLearningStudioCard";
 import MedicalELearningCard from "./MedicalELearningCard";
-import TraderSkillsCard from "./TraderSkillsCard";
+import TraderSkillsDashboard from "./TraderSkillsDashboard";
 import {
   ShoppingBag, GraduationCap, Rocket, X, BookOpen, Heart, Stethoscope,
   Monitor, Shirt, ShoppingCart, ArrowLeft, Scan, Radio, Atom, Bone,
@@ -277,7 +277,7 @@ const EcosystemSection = () => {
 
 
         <MedicalELearningCard />
-        <TraderSkillsCard />
+        <TraderSkillsDashboard />
         <LanguageLearningStudioCard />
       </div>
 
