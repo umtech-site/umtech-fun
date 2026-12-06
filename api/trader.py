@@ -7,9 +7,14 @@ TOOLS = {
  "scanner": ("trader-scanner/scan.py", ["daily", "--symbols", "{ticker}", "--json", "--no-write"]),
  "news": ("trader-news/news.py", ["--tickers", "{ticker}", "--hours", "24"]),
  "entry": ("trader-entry/entry.py", ["check", "{ticker}", "--json"]),
- "analyst": ("trader-analyst/facts.py", ["{ticker}", "--json"]),
- "pelosi": ("trader-pelosi/ptr.py", ["index", "--member", "pelosi", "--json"]),
- "clock": ("trader-alerts/alerts.py", ["clock", "--json"]),
+ "exit": ("trader-exit/exit.py", ["plan", "--symbol", "{ticker}", "--write"]),
+ "timemachine": ("trader-timemachine/timemachine.py", ["run", "--write"]),
+ "budget": ("trader-budget/size.py", ["--write"]),
+ "risk": ("trader-risk/check.py", []),
+ "broker": ("trader-broker/ticket.py", ["show"]),
+ "analyst": ("trader-analyst/facts.py", ["{ticker}"]),
+ "pelosi": ("trader-pelosi/ptr.py", ["index", "--member", "pelosi"]),
+ "clock": ("trader-alerts/alerts.py", ["clock"]),
 }
 class handler(BaseHTTPRequestHandler):
  def _send(self, code, payload):
