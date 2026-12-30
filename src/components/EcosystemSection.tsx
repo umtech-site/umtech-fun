@@ -307,7 +307,7 @@ const EcosystemSection = () => {
               {/* Rotating neon border */}
               <motion.div
                 className="absolute inset-0 rounded-3xl opacity-80"
-                style={{ background: "conic-gradient(from 0deg, #22d3ee, #3b82f6, #6366f1, #22d3ee)" }}
+                style={{ background: "conic-gradient(from 0deg, hsl(var(--glow-cyan)), hsl(var(--glow-blue)), hsl(var(--primary)), hsl(var(--glow-cyan)))" }}
                 animate={{ rotate: 360 }}
                 transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
               />
@@ -315,7 +315,7 @@ const EcosystemSection = () => {
               <div className="relative max-h-[92vh] overflow-y-auto rounded-3xl bg-background/95 backdrop-blur-2xl">
                 {/* Header band with gradient + grid */}
                 <div className="relative overflow-hidden border-b border-border/60 px-6 pt-6 pb-6 md:px-10 md:pt-8">
-                  <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 opacity-20 blur-3xl" />
+                  <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-primary to-accent opacity-20 blur-3xl" />
                   <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-br from-accent to-primary opacity-15 blur-3xl" />
                   <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "linear-gradient(hsl(var(--primary)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
 
@@ -409,7 +409,7 @@ const EcosystemSection = () => {
                           }`}
                         >
                           {/* hover sheen */}
-                          <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-25" />
+                          <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gradient-to-br from-primary to-accent opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-25" />
 
                           <div className="relative z-10">
                             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-accent/15 ring-1 ring-primary/20 transition-all duration-300 group-hover:ring-primary/50 group-hover:from-primary/25 group-hover:to-accent/25">
@@ -455,7 +455,7 @@ const EcosystemSection = () => {
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                             <motion.div
-                              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500"
+                              className="h-full rounded-full bg-gradient-to-r from-primary via-accent to-primary"
                               initial={{ width: 0 }}
                               animate={{ width: `${t.progress}%` }}
                               transition={{ duration: 1.2, delay: idx * 0.15 }}
