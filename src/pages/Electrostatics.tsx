@@ -144,6 +144,50 @@ export default function Electrostatics() {
           </div>
           <p className="mt-4 text-center text-sm text-purple-100/90"><strong className="text-pink-200">Watch:</strong> pink ions (+) only wiggle — red electrons (–) travel freely.</p>
         </section>
+
+        <section className="mt-8 rounded-3xl border border-purple-400/30 bg-[#140c22]/80 p-5 md:p-7">
+          <h2 className="text-center text-2xl font-semibold text-[#f0d9ff]">Why positive charges don't move in solids</h2>
+          <p className="mb-6 mt-3 text-center text-sm leading-7 text-purple-100/90">
+            In a solid, atoms or ion cores occupy a largely fixed lattice. They can <strong>vibrate around their positions</strong>, but they do not normally travel through the solid.
+          </p>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <article className="rounded-2xl border-l-4 border-pink-300 bg-[#0e0818]/90 p-5">
+              <h3 className="mb-2 text-lg font-semibold text-pink-100">Positive charge centres (+)</h3>
+              <p className="text-sm leading-7 text-purple-100/90">
+                In a metal, the positive ion cores (atomic nuclei together with their tightly bound inner electrons) remain near fixed lattice positions. The nuclei contain protons and neutrons and are very massive. The whole ion core can vibrate, but it does not drift freely through the metal.
+              </p>
+            </article>
+            <article className="rounded-2xl border-l-4 border-red-400 bg-[#0e0818]/90 p-5">
+              <h3 className="mb-2 text-lg font-semibold text-red-200">Mobile electrons (−)</h3>
+              <p className="text-sm leading-7 text-purple-100/90">
+                Metals contain delocalized outer (valence) electrons. These electrons are not tied to one individual atom and can move through the metal, producing electrical current when an electric field is applied.
+              </p>
+            </article>
+          </div>
+
+          <h3 className="mb-3 mt-7 text-lg font-semibold text-pink-100">Why don't positive charges drift through a metal?</h3>
+          <div className="overflow-x-auto rounded-2xl border border-purple-400/25">
+            <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+              <thead className="bg-purple-900/50 text-pink-100">
+                <tr><th className="p-3 font-semibold">Reason</th><th className="p-3 font-semibold">Explanation</th></tr>
+              </thead>
+              <tbody className="divide-y divide-purple-400/15 text-purple-100/90">
+                <tr><td className="p-3 font-semibold">Mass</td><td className="p-3">A proton is about <strong>1,836 times</strong> as massive as an electron. Moving heavy ion cores is much harder than moving electrons.</td></tr>
+                <tr><td className="p-3 font-semibold">Lattice binding</td><td className="p-3">Positive ion cores are held in the solid's lattice positions and normally only vibrate around them.</td></tr>
+                <tr><td className="p-3 font-semibold">No mobile positive carriers</td><td className="p-3">Ordinary metals do not have free positive ions roaming through the solid; their positive ion cores remain in the lattice.</td></tr>
+                <tr><td className="p-3 font-semibold">Mobile electrons</td><td className="p-3">Metals already have delocalized electrons that can move through the lattice and carry electrical current.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-5 rounded-xl border border-dashed border-pink-300/40 bg-pink-300/10 p-4 text-sm leading-7 text-pink-100">
+            <strong>In short:</strong> The 1,836× proton-to-electron mass difference is one important reason, but not the only one. In a metal, positive ion cores are held in the lattice while delocalized electrons are mobile. This is why electrical current in ordinary metal wires is carried by electrons.
+          </p>
+          <p className="mt-4 text-xs leading-6 text-purple-200/70">
+            Note: This explanation describes electrical conduction in metals. Some other solids, such as ionic crystals and solid electrolytes, can conduct through mobile ions under suitable conditions.
+          </p>
+        </section>
       </div>
     </main>
   );
