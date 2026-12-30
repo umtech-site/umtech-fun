@@ -138,7 +138,7 @@ export default function Electrostatics() {
             <button onClick={() => setRunning(v => !v)} className="inline-flex items-center gap-2 rounded-full border border-purple-400/60 bg-purple-900/70 px-6 py-2.5 hover:bg-purple-800">
               {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}{running ? "Pause" : "Play"}
             </button>
-            <button onClick={() => { setRunning(false); setResetKey(v => v + 1); }} className="inline-flex items-center gap-2 rounded-full border border-purple-400/60 bg-purple-900/70 px-6 py-2.5 hover:bg-purple-800">
+            <button onClick={() => { setResetKey(v => v + 1); }} className="inline-flex items-center gap-2 rounded-full border border-purple-400/60 bg-purple-900/70 px-6 py-2.5 hover:bg-purple-800">
               <RotateCcw className="h-4 w-4" /> Reset
             </button>
           </div>
