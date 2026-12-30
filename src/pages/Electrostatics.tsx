@@ -122,7 +122,7 @@ export default function Electrostatics() {
                 <li>Object <strong>gains electrons</strong> → becomes <strong className="text-destructive">negative (−)</strong></li>
                 <li>Object <strong>loses electrons</strong> → becomes <strong className="text-primary">positive (+)</strong></li>
               </ul>
-              <p className="mt-5 rounded-xl border border-dashed border-pink-300/40 bg-pink-300/10 p-4 text-sm text-primary"><strong>Remember:</strong> Same charges = <strong>Repel</strong> · Opposite charges = <strong>Attract</strong>.</p>
+              <p className="mt-5 rounded-xl border border-dashed border-primary/40 bg-primary/10 p-4 text-sm text-primary"><strong>Remember:</strong> Same charges = <strong>Repel</strong> · Opposite charges = <strong>Attract</strong>.</p>
             </article>
             <article className="rounded-2xl border-l-4 border-primary bg-secondary/40 p-5">
               <h2 className="mb-3 text-lg font-semibold text-primary">🧲 3. Coulomb’s Law</h2>
@@ -131,7 +131,7 @@ export default function Electrostatics() {
               <ul className="list-inside list-disc space-y-1 text-sm text-foreground/90">
                 <li><strong>F</strong> = Electrostatic force</li><li><strong>k</strong> = Coulomb’s constant</li><li><strong>q₁, q₂</strong> = the two charges</li><li><strong>r</strong> = distance between charges</li>
               </ul>
-              <p className="mt-4 rounded-xl border border-dashed border-pink-300/40 bg-pink-300/10 p-4 text-sm leading-6 text-primary"><strong>Easy concept:</strong><br />• Bigger charges → <strong>Greater force</strong><br />• Greater distance → <strong>Smaller force</strong><br />• Double the distance → Force becomes <strong>1/4</strong> (inverse square)</p>
+              <p className="mt-4 rounded-xl border border-dashed border-primary/40 bg-primary/10 p-4 text-sm leading-6 text-primary"><strong>Easy concept:</strong><br />• Bigger charges → <strong>Greater force</strong><br />• Greater distance → <strong>Smaller force</strong><br />• Double the distance → Force becomes <strong>1/4</strong> (inverse square)</p>
             </article>
           </div>
         </section>
@@ -180,10 +180,10 @@ export default function Electrostatics() {
           <h3 className="mb-3 mt-7 text-lg font-semibold text-primary">Why don't positive charges drift through a metal?</h3>
           <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-              <thead className="bg-purple-900/50 text-primary">
+              <thead className="bg-secondary text-primary">
                 <tr><th className="p-3 font-semibold">Reason</th><th className="p-3 font-semibold">Explanation</th></tr>
               </thead>
-              <tbody className="divide-y divide-purple-400/15 text-foreground/90">
+              <tbody className="divide-y divide-border text-foreground/90">
                 <tr><td className="p-3 font-semibold">Mass</td><td className="p-3">A proton is about <strong>1,836 times</strong> as massive as an electron. Moving heavy ion cores is much harder than moving electrons.</td></tr>
                 <tr><td className="p-3 font-semibold">Lattice binding</td><td className="p-3">Positive ion cores are held in the solid's lattice positions and normally only vibrate around them.</td></tr>
                 <tr><td className="p-3 font-semibold">No mobile positive carriers</td><td className="p-3">Ordinary metals do not have free positive ions roaming through the solid; their positive ion cores remain in the lattice.</td></tr>
@@ -192,7 +192,7 @@ export default function Electrostatics() {
             </table>
           </div>
 
-          <p className="mt-5 rounded-xl border border-dashed border-pink-300/40 bg-pink-300/10 p-4 text-sm leading-7 text-primary">
+          <p className="mt-5 rounded-xl border border-dashed border-primary/40 bg-primary/10 p-4 text-sm leading-7 text-primary">
             <strong>In short:</strong> The 1,836× proton-to-electron mass difference is one important reason, but not the only one. In a metal, positive ion cores are held in the lattice while delocalized electrons are mobile. This is why electrical current in ordinary metal wires is carried by electrons.
           </p>
           <p className="mt-4 text-xs leading-6 text-muted-foreground">
