@@ -95,13 +95,16 @@ export default function Electrostatics() {
   }, [running, resetKey]);
 
   return (
-    <main className="min-h-screen bg-[#120a1e] px-4 py-8 text-[#f3e9ff]">
-      <div className="mx-auto max-w-5xl rounded-[2rem] border border-white/10 bg-[#1e1230]/80 p-5 shadow-2xl md:p-8">
+    <main className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#2a1b3d,#120a1e_70%)] px-4 py-5 text-[#f3e9ff]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex select-none items-center justify-center overflow-hidden">
+        <span className="whitespace-nowrap rotate-[-12deg] text-[clamp(3rem,12vw,9rem)] font-extrabold tracking-[0.15em] text-transparent opacity-70 [-webkit-text-stroke:2px_rgba(255,180,230,0.10)]">UM ACADEMY</span>
+      </div>
+      <div className="relative z-10 mx-auto max-w-5xl rounded-[2rem] border border-white/10 bg-[#1e1230]/75 p-5 shadow-[0_30px_60px_-20px_#000,inset_0_1px_0_#ffffff18] backdrop-blur-sm md:p-7">
         <button onClick={() => navigate(-1)} className="mb-6 inline-flex items-center gap-2 rounded-full border border-purple-400/30 px-4 py-2 text-sm text-purple-200 hover:bg-purple-500/15">
           <ArrowLeft className="h-4 w-4" /> Back to topics
         </button>
         <section className="rounded-3xl border border-purple-400/30 bg-[#140c22]/80 p-5 md:p-7">
-          <h1 className="text-center text-2xl font-semibold tracking-wide text-[#f0d9ff]">1. ELECTROSTATICS (Electric charges)</h1>
+          <h1 className="text-center text-2xl font-medium tracking-wide text-[#f0d9ff]">1. ELECTROSTATICS (Electric charges)</h1>
           <p className="mb-6 mt-2 text-center text-sm italic text-purple-200/80">Electrostatics = Study of electric charges at rest.</p>
           <div className="grid gap-5 md:grid-cols-2">
             <article className="rounded-2xl border-l-4 border-pink-300 bg-[#0e0818]/90 p-5">
