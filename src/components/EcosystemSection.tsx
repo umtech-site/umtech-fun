@@ -124,7 +124,11 @@ const EcosystemSection = () => {
     setCurrentCategories([]);
   };
 
-  const drillDown = (cat: SubCategory) => {\n    if (cat.label === "1. Electrostatics") {\n      navigate("/scfhs/radiology-technology/electrostatics");\n      return;\n    }
+  const drillDown = (cat: SubCategory) => {
+    if (cat.label === "1. Electrostatics") {
+      navigate("/scfhs/radiology-technology/electrostatics");
+      return;
+    }
     if (cat.label === "X-Ray") {
       navigate("/radiology");
       return;
