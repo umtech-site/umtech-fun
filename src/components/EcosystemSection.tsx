@@ -197,19 +197,19 @@ const EcosystemSection = () => {
                 onClick={() => openModal(i)}
                 whileHover={{ y: -6 }}
                 className="group relative cursor-pointer overflow-hidden rounded-3xl p-[1.5px]"
-                style={{ boxShadow: "0 0 30px rgba(34,211,238,0.20)" }}
+                style={{ boxShadow: "var(--shadow-glow)" }}
               >
                 {/* Rotating unified cyan→blue→indigo border */}
                 <motion.div
                   className="absolute inset-0 rounded-3xl opacity-70"
-                  style={{ background: "conic-gradient(from 0deg, #22d3ee, #3b82f6, #6366f1, #22d3ee)" }}
+                  style={{ background: "conic-gradient(from 0deg, hsl(var(--glow-cyan)), hsl(var(--glow-blue)), hsl(var(--primary)), hsl(var(--glow-cyan)))" }}
                   animate={{ rotate: 360 }}
                   transition={{ duration: 18 + i * 2, repeat: Infinity, ease: "linear" }}
                 />
 
                 <div className="relative h-full overflow-hidden rounded-3xl bg-background/90 p-8 backdrop-blur-2xl md:p-9">
                   {/* glow blob */}
-                  <div className="pointer-events-none absolute -top-24 -right-24 h-60 w-60 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 opacity-15 blur-3xl transition-opacity group-hover:opacity-30" />
+                  <div className="pointer-events-none absolute -top-24 -right-24 h-60 w-60 rounded-full bg-gradient-to-br from-primary to-accent opacity-15 blur-3xl transition-opacity group-hover:opacity-30" />
                   <div className="pointer-events-none absolute inset-0 opacity-[0.05]" style={{ backgroundImage: "linear-gradient(hsl(var(--primary)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)", backgroundSize: "36px 36px" }} />
 
                   <div className="relative z-10">
@@ -255,7 +255,7 @@ const EcosystemSection = () => {
                             </div>
                             <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                               <motion.div
-                                className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500"
+                                className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
                                 initial={{ width: 0 }}
                                 whileInView={{ width: `${t.progress}%` }}
                                 viewport={{ once: true }}
@@ -301,7 +301,7 @@ const EcosystemSection = () => {
               exit={{ scale: 0.92, opacity: 0, y: 20 }}
               transition={{ type: "spring", damping: 24, stiffness: 220 }}
               className="relative w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-3xl p-[1.5px]"
-              style={{ boxShadow: "0 0 60px rgba(34,211,238,0.35)" }}
+              style={{ boxShadow: "var(--shadow-glow-strong)" }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Rotating neon border */}
@@ -316,7 +316,7 @@ const EcosystemSection = () => {
                 {/* Header band with gradient + grid */}
                 <div className="relative overflow-hidden border-b border-border/60 px-6 pt-6 pb-6 md:px-10 md:pt-8">
                   <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 opacity-20 blur-3xl" />
-                  <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 opacity-15 blur-3xl" />
+                  <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-br from-accent to-primary opacity-15 blur-3xl" />
                   <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "linear-gradient(hsl(var(--primary)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
 
                   <button
@@ -358,7 +358,7 @@ const EcosystemSection = () => {
 
                   {/* Header */}
                   <div className="relative z-10 flex items-center gap-4">
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 ring-1 ring-primary/30">
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 ring-1 ring-primary/30">
                       <div className="absolute inset-0 rounded-2xl bg-primary/5 blur-md" />
                       {(() => {
                         const Icon = ecosystemItems[activeModal].icon;
@@ -370,7 +370,7 @@ const EcosystemSection = () => {
                         {breadcrumbs.length > 1 ? "Category" : "Ecosystem"}
                       </p>
                       <h3 className="font-display text-2xl font-bold leading-tight md:text-3xl">
-                        <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent">
+                        <span className="text-gradient">
                           {breadcrumbs.length > 1 ? breadcrumbs[breadcrumbs.length - 1].label : ecosystemItems[activeModal].title}
                         </span>
                       </h3>
@@ -412,7 +412,7 @@ const EcosystemSection = () => {
                           <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-25" />
 
                           <div className="relative z-10">
-                            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/15 to-blue-500/15 ring-1 ring-primary/20 transition-all duration-300 group-hover:ring-primary/50 group-hover:from-cyan-400/25 group-hover:to-blue-500/25">
+                            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-accent/15 ring-1 ring-primary/20 transition-all duration-300 group-hover:ring-primary/50 group-hover:from-primary/25 group-hover:to-accent/25">
                               <cat.icon className="h-5 w-5 text-primary" />
                             </div>
                             {cat.label === "X-Ray" && (
