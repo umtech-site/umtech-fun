@@ -6,7 +6,7 @@ const BASE = [2, 8, 18, 32, 12, 2];
 const SHELLS = ["K", "L", "M", "N", "O", "P"];
 const BINDING = ["69.5 keV", "12.1 keV", "2.82 keV", "600 eV", "75 eV", "8 eV"];
 const COLORS = ["#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#c084fc", "#fdba74"];
-const RADII = [17, 27, 37, 47, 57, 67];
+const RADII = [11, 16, 21, 26, 31, 36];
 
 function AtomScene({ counts, running, charge }: { counts: number[]; running: boolean; charge: number }) {
   const electronTotal = counts.reduce((a, b) => a + b, 0);
@@ -31,7 +31,7 @@ function AtomScene({ counts, running, charge }: { counts: number[]; running: boo
               style={{
                 background: COLORS[shellIndex],
                 boxShadow: `0 0 8px 2px ${COLORS[shellIndex]}, 0 0 18px ${COLORS[shellIndex]}99`,
-                transform: `rotate(${angle}rad) translateX(${radius * 1.075}%) translate(-50%,-50%)`,
+                left: `calc(50% + ${Math.cos(angle) * 50}%)`,\n                top: `calc(50% + ${Math.sin(angle) * 50}%)`,\n                transform: "translate(-50%,-50%)",
               }} />;
           })}
           <span className="absolute -right-3 -top-3 rounded-full border px-2 py-0.5 text-[10px] font-black"
