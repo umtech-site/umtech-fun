@@ -42,7 +42,7 @@ const medicalCategories: SubCategory[] = [
     label: "Saudi Commission for Health Specialties",
     icon: BadgeCheck,
     description: "",
-    children: [{ label: "Radiology Technology", icon: Scan, description: "Radiology technology exam preparation", children: [{ label: "1. Electrostatics", icon: Zap, description: "Electric charges at rest and Coulomb’s law" }] }],
+    children: [{ label: "Radiology Technology", icon: Scan, description: "Radiology technology exam preparation", children: [{ label: "1. Electrostatics", icon: Zap, description: "Electric charges at rest and Coulomb’s law" }, { label: "2. Tungsten Atom", icon: Atom, description: "Atomic structure, electron configuration, binding energy and ion formation" }] }],
   },
 ];
 
@@ -126,6 +126,10 @@ const EcosystemSection = () => {
   const drillDown = (cat: SubCategory) => {
     if (cat.label === "1. Electrostatics") {
       navigate("/scfhs/radiology-technology/electrostatics");
+      return;
+    }
+    if (cat.label === "2. Tungsten Atom") {
+      navigate("/scfhs/radiology-technology/tungsten-atom");
       return;
     }
     if (cat.label === "X-Ray") {
@@ -403,7 +407,7 @@ const EcosystemSection = () => {
                           whileHover={{ y: -4 }}
                           onClick={() => drillDown(cat)}
                           className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-secondary/20 p-5 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:bg-primary/[0.06] hover:shadow-[0_0_30px_hsl(var(--primary)/0.18)] ${
-                            cat.children || ["Shirts", "1. Electrostatics"].includes(cat.label) || radiologySubjects.some((s) => s.label === cat.label) ? "cursor-pointer" : ""
+                            cat.children || ["Shirts", "1. Electrostatics", "2. Tungsten Atom"].includes(cat.label) || radiologySubjects.some((s) => s.label === cat.label) ? "cursor-pointer" : ""
                           }`}
                         >
                           {/* hover sheen */}
