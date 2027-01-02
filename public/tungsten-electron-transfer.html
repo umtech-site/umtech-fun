@@ -683,10 +683,10 @@
   }
   function rebuild() { atoms.forEach(buildElectrons); }
 
-  function drawNucleus(x,y) {
+  function drawNucleus(x,y,atomColor=nucleusColor,atomGlow=nucleusGlow) {
     const g=ctx.createRadialGradient(x-10,y-12,4,x,y,39);
-    g.addColorStop(0, nucleusGlow); g.addColorStop(.5, nucleusColor); g.addColorStop(1, nucleusColor);
-    ctx.save(); ctx.shadowColor=nucleusGlow; ctx.shadowBlur=28;
+    g.addColorStop(0, atomGlow); g.addColorStop(.5, atomColor); g.addColorStop(1, atomColor);
+    ctx.save(); ctx.shadowColor=atomGlow; ctx.shadowBlur=28;
     ctx.beginPath(); ctx.arc(x,y,34,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
     ctx.shadowBlur=0; ctx.strokeStyle="#fff"; ctx.lineWidth=3.5;
     ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke();
@@ -710,17 +710,24 @@
   }
   function drawAtom(index) {
     const atom=atoms[index], c=CENTERS[index];
+    // Ion colors intentionally override the active site theme so the transfer state is unmistakable.
+    const ionPalette = atom.charge > 0
+      ? { nucleus:"#ef4444", glow:"#ff9b9b", shells:["#ff6b6b","#ff8585","#ffa3a3","#f05252","#dc6868","#ffc0c0"] }
+      : atom.charge < 0
+        ? { nucleus:"#d946ef", glow:"#f0abfc", shells:["#e879f9","#d946ef","#c084fc","#f0abfc","#a855f7","#f5b8ff"] }
+        : null;
+    const atomShellColors = ionPalette ? ionPalette.shells : SHELL_COLORS;
     SHELL_RADII.forEach((r,s) => {
       ctx.save(); ctx.beginPath(); ctx.arc(c.x,c.y,r,0,Math.PI*2);
-      ctx.strokeStyle=SHELL_COLORS[s]+"88"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]);
-      ctx.shadowColor=SHELL_GLOW[s]; ctx.shadowBlur=12; ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=SHELL_COLORS[s]; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+      ctx.strokeStyle=atomShellColors[s]+"88"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]);
+      ctx.shadowColor=atomShellColors[s]; ctx.shadowBlur=12; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=atomShellColors[s]; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
       const a=-Math.PI/2+s*.55; ctx.fillText(SHELL_NAMES[s],c.x+Math.cos(a)*(r+12),c.y+Math.sin(a)*(r+12));
       const be=[69500,12100,2820,600,75,8][s];
       roundedLabel(c.x+Math.cos(2.45+s*.08)*(r+2),c.y+Math.sin(2.45+s*.08)*(r+2),55,15,fmtBE(be),SHELL_COLORS[s]);
       ctx.restore();
     });
-    drawNucleus(c.x,c.y);
+    drawNucleus(c.x,c.y,ionPalette ? ionPalette.nucleus : nucleusColor,ionPalette ? ionPalette.glow : nucleusGlow);
     atom.electrons.forEach(e=>{
       const r=SHELL_RADII[e.shell], x=c.x+Math.cos(e.angle)*r, y=c.y+Math.sin(e.angle)*r;
       drawElectron(x,y,7.2,electronColor);
