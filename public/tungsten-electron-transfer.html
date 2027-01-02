@@ -717,6 +717,14 @@
         ? { nucleus:"#d946ef", glow:"#f0abfc", shells:["#e879f9","#d946ef","#c084fc","#f0abfc","#a855f7","#f5b8ff"] }
         : null;
     const atomShellColors = ionPalette ? ionPalette.shells : SHELL_COLORS;
+    const atomElectronColor = atom.charge > 0 ? "#ffd1d1" : atom.charge < 0 ? "#f8d7ff" : electronColor;
+    if (ionPalette) {
+      const halo = ctx.createRadialGradient(c.x,c.y,34,c.x,c.y,310);
+      halo.addColorStop(0, ionPalette.glow + "44");
+      halo.addColorStop(0.55, ionPalette.nucleus + "20");
+      halo.addColorStop(1, ionPalette.nucleus + "00");
+      ctx.save(); ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(c.x,c.y,310,0,Math.PI*2); ctx.fill(); ctx.restore();
+    }
     SHELL_RADII.forEach((r,s) => {
       ctx.save(); ctx.beginPath(); ctx.arc(c.x,c.y,r,0,Math.PI*2);
       ctx.strokeStyle=atomShellColors[s]+"88"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]);
@@ -724,15 +732,15 @@
       ctx.fillStyle=atomShellColors[s]; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
       const a=-Math.PI/2+s*.55; ctx.fillText(SHELL_NAMES[s],c.x+Math.cos(a)*(r+12),c.y+Math.sin(a)*(r+12));
       const be=[69500,12100,2820,600,75,8][s];
-      roundedLabel(c.x+Math.cos(2.45+s*.08)*(r+2),c.y+Math.sin(2.45+s*.08)*(r+2),55,15,fmtBE(be),SHELL_COLORS[s]);
+      roundedLabel(c.x+Math.cos(2.45+s*.08)*(r+2),c.y+Math.sin(2.45+s*.08)*(r+2),55,15,fmtBE(be),atomShellColors[s]);
       ctx.restore();
     });
     drawNucleus(c.x,c.y,ionPalette ? ionPalette.nucleus : nucleusColor,ionPalette ? ionPalette.glow : nucleusGlow);
     atom.electrons.forEach(e=>{
       const r=SHELL_RADII[e.shell], x=c.x+Math.cos(e.angle)*r, y=c.y+Math.sin(e.angle)*r;
-      drawElectron(x,y,7.2,electronColor);
+      drawElectron(x,y,8.2,atomElectronColor);
     });
-    ctx.save(); ctx.fillStyle="#aac4e8"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
+    ctx.save(); ctx.fillStyle=ionPalette ? ionPalette.glow : "#aac4e8"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
     ctx.fillText(c.label,c.x,c.y+SHELL_RADII[5]+46); ctx.restore();
     if(atom.charge!==0){
       const positive=atom.charge>0, text=(positive?"+":"")+atom.charge;
