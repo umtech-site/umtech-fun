@@ -42,7 +42,7 @@ const medicalCategories: SubCategory[] = [
     label: "Saudi Commission for Health Specialties",
     icon: BadgeCheck,
     description: "",
-    children: [{ label: "Radiology Technology", icon: Scan, description: "Radiology technology exam preparation", children: [{ label: "1. Electrostatics", icon: Zap, description: "Electric charges at rest and Coulomb’s law" }, { label: "2. Tungsten Atom", icon: Atom, description: "Atomic structure, electron configuration, binding energy and ion formation" }] }],
+    children: [{ label: "Radiology Technology", icon: Scan, description: "Radiology technology exam preparation", children: [{ label: "1. Electrostatics", icon: Zap, description: "Electric charges at rest and Coulomb’s law" }, { label: "2. Trader Skills", icon: Activity, description: "11 open-source trading research, analysis and risk-management tools" }] }],
   },
 ];
 
@@ -128,7 +128,7 @@ const EcosystemSection = () => {
       navigate("/scfhs/radiology-technology/electrostatics");
       return;
     }
-    if (cat.label === "2. Tungsten Atom") {
+    if (cat.label === "2. Trader Skills") {
       navigate("/scfhs/radiology-technology/tungsten-atom");
       return;
     }
