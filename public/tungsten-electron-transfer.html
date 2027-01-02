@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tungsten · Electron Transfer · Lesson Integrated</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 25% 20%, #16203a, #05080f 90%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      padding: 14px;
+      margin: 0;
+      color: #dbe4ff;
+    }
+
+    .card {
+      background: rgba(10, 16, 28, 0.78);
+      backdrop-filter: blur(14px);
+      border-radius: 48px;
+      padding: 26px 26px 30px;
+      box-shadow: 0 30px 60px -18px #000000ee, inset 0 1px 3px #ffffff14, 0 0 0 1px #2a3a5e inset;
+      border: 1px solid #2a3a5e;
+      max-width: 1360px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 400;
+      font-size: 1.95rem;
+      letter-spacing: 4px;
+      color: #d0e2ff;
+      text-shadow: 0 0 14px #3f6fb0, 0 0 36px #1e3a6e;
+      margin-bottom: 2px;
+    }
+
+    .sub {
+      text-align: center;
+      color: #8da1c7;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      font-style: italic;
+      letter-spacing: 0.6px;
+      border-bottom: 1px dashed #344e7a;
+      padding-bottom: 12px;
+    }
+
+    .canvas-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+      background: #080d1a;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: inset 0 0 70px #000000aa, 0 22px 30px -14px black, 0 0 0 1px #2d3b5c inset;
+      overflow-x: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 1260px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 40% 35%, #101a2e, #070b14);
+      box-shadow: 0 0 46px #1f2c4480;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px 22px;
+      margin: 14px 0 8px;
+    }
+
+    .btn-group { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+    button {
+      background: #1b243b;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: 0.5px;
+      color: #cfdefa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #0c101c, 0 10px 20px -8px #000000ee, 0 0 0 1px #37476b inset;
+      transition: all 0.08s ease;
+      font-family: inherit;
+    }
+    button:active { transform: translateY(4px); box-shadow: 0 2px 0 #0c101c, 0 8px 16px -6px black, 0 0 0 1px #4a5e8a inset; }
+
+    button.transfer { background: #2d2a1c; color: #fff3b7; box-shadow: 0 6px 0 #1a160f, 0 10px 20px -8px #000000ee, 0 0 0 1px #9e8c3e inset; }
+    button.transfer2 { background: #232d1c; color: #d6ffb7; box-shadow: 0 6px 0 #131a0f, 0 10px 20px -8px #000000ee, 0 0 0 1px #6e9e3e inset; }
+    button.reset { background: #1f263b; color: #b8c7e6; box-shadow: 0 6px 0 #10131f, 0 10px 20px -8px #000000ee, 0 0 0 1px #506495 inset; }
+
+    .data-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .atom-card {
+      background: #0c1220;
+      border-radius: 28px;
+      padding: 16px 20px;
+      border: 1px solid #263352;
+      box-shadow: inset 0 2px 10px #000000cc, 0 6px 14px -6px black;
+    }
+
+    .atom-card .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #b6c8ec;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e2a44;
+    }
+
+    .charge-badge {
+      background: #080c14;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f0e9b0;
+      box-shadow: inset 0 3px 10px #000000ee, 0 0 18px #5e6b8a;
+      border: 1px solid #3e4a66;
+      min-width: 70px;
+      text-align: center;
+    }
+    .charge-badge.positive { color: #ffb7b7; border-color: #c25a5a; box-shadow: inset 0 3px 10px #000000ee, 0 0 26px #c25a5a99; }
+    .charge-badge.negative { color: #ffb7f0; border-color: #d45ac2; box-shadow: inset 0 3px 10px #000000ee, 0 0 26px #d45ac299; }
+
+    .config {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      color: #9ab0da;
+      line-height: 1.5;
+      letter-spacing: 0.3px;
+      word-break: break-word;
+    }
+    .config b { color: #d6e4ff; }
+
+    .binding-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 10px;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .binding-item {
+      background: #0e1526;
+      padding: 5px 8px;
+      border-radius: 12px;
+      border-left: 3px solid #3f5b8c;
+      color: #a9c0e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .binding-item .sh { font-weight: 700; color: #d6e4ff; }
+    .binding-item .be { color: #ffd98a; font-weight: 600; }
+
+    .stats-explained {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-row {
+      background: #0e1526;
+      border-radius: 14px;
+      padding: 8px 12px;
+      border-left: 3px solid #3f5b8c;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-row .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7f95bd;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .stat-row .label .val {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffd98a;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .stat-row .meaning {
+      font-size: 0.72rem;
+      color: #9fb3d6;
+      line-height: 1.35;
+    }
+
+    .stat-row.hot { border-left-color: #c25a5a; }
+    .stat-row.hot .label .val { color: #ffb7b7; }
+    .stat-row.cool { border-left-color: #5a8fd4; }
+    .stat-row.cool .label .val { color: #b7e0ff; }
+    .stat-row.neutral-state .label .val { color: #c8d6f0; }
+
+    .reaction-bar {
+      margin-top: 14px;
+      background: #0a0f1c;
+      border-radius: 26px;
+      padding: 14px 22px;
+      border: 1px solid #253050;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      color: #c8d8ff;
+      box-shadow: inset 0 2px 8px #000000aa;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ===== LESSON SECTION ===== */
+    .lesson-section {
+      margin-top: 18px;
+      background: linear-gradient(145deg, #0d1526, #0a1120);
+      border-radius: 28px;
+      padding: 22px 26px;
+      border: 1px solid #263a60;
+      box-shadow: inset 0 2px 12px #000000cc, 0 8px 20px -8px black;
+      line-height: 1.65;
+      font-size: 0.92rem;
+      color: #b9c8e4;
+    }
+
+    .lesson-section h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #d6e4ff;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #2e4368;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lesson-section h2::before {
+      content: '📘';
+      font-size: 1.2rem;
+    }
+
+    .lesson-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e0ecff;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .lesson-section h3 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2a3d63;
+      color: #ffd98a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .lesson-section p {
+      margin-bottom: 8px;
+    }
+
+    .lesson-section ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 6px 0 10px 0;
+    }
+    .lesson-section ul li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 4px;
+      color: #a9bedf;
+    }
+    .lesson-section ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 2px;
+      color: #5f8fd0;
+      font-weight: bold;
+    }
+
+    .equation {
+      background: #0a0f1c;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin: 8px 0 12px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: #ffd98a;
+      border-left: 4px solid #ffd98a;
+      box-shadow: inset 0 1px 4px #000000aa;
+      overflow-x: auto;
+    }
+    .equation .arrow { color: #ffd966; font-weight: 700; }
+    .equation .pos { color: #ffb7b7; }
+    .equation .neg { color: #ffb7f0; }
+
+    .lesson-note {
+      background: #15203a;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin: 12px 0 6px 0;
+      border: 1px solid #2f456b;
+      font-size: 0.85rem;
+      color: #c8d8ff;
+    }
+    .lesson-note b { color: #ffd98a; }
+
+    .lesson-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 0.85rem;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .lesson-table th {
+      background: #16223c;
+      color: #b6c8ec;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 14px;
+      border-bottom: 1px solid #2a3d63;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .lesson-table td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #1a2742;
+      color: #a9bedf;
+      vertical-align: top;
+    }
+    .lesson-table tr:last-child td { border-bottom: none; }
+    .lesson-table tr:nth-child(even) td { background: #0e1526; }
+    .lesson-table td .em-pos { color: #ffb7b7; font-weight: 600; }
+    .lesson-table td .em-neg { color: #ffb7f0; font-weight: 600; }
+
+    .exam-box {
+      background: #1a1428;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 14px;
+      border: 1px solid #7a4a8a;
+      box-shadow: inset 0 1px 8px #00000088;
+    }
+    .exam-box .q-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #d4a0ff;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .exam-box .q-text {
+      color: #e6d4ff;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+    .exam-box .q-hint {
+      font-size: 0.82rem;
+      color: #b09ad0;
+      font-style: italic;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 14px;
+      color: #9aaed0;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+      background: #0b111e70;
+      padding: 10px 22px;
+      border-radius: 40px;
+    }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: middle; }
+    .legend .e-dot { background: #111; border: 2px solid #ccc; box-shadow: 0 0 10px #ffffff80; }
+    .legend .nucleus-dot { background: #d43a3a; box-shadow: 0 0 16px #ff5a5a, 0 0 32px #b31c1c; width: 16px; height: 16px; }
+    .legend .gain-yellow { background: #ffd966; box-shadow: 0 0 12px #ffd966, 0 0 24px #c99b2e; }
+    .legend .gain-pink { background: #ff9eb5; box-shadow: 0 0 12px #ff9eb5, 0 0 24px #c2597a; }
+    .legend .force-dot { background: #ff6b6b; box-shadow: 0 0 14px #ff6b6b; }
+
+    @media (max-width: 760px) {
+      .data-panel { grid-template-columns: 1fr; }
+      .card { padding: 18px; border-radius: 34px; }
+      .binding-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>⚛️ TUNGSTEN · ELECTRON TRANSFER</h1>
+  <div class="sub">⁷⁴W → ⁷⁴W · K, L, M, N, O, P shells with binding energies (eV) · lesson integrated</div>
+
+  <div class="canvas-wrapper">
+    <canvas id="atomCanvas" width="1260" height="700"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="transfer" id="transferBtn">⚡ transfer 1 e⁻ (left → right)</button>
+      <button class="transfer2" id="transfer2Btn">⚡⚡ transfer 2 e⁻</button>
+      <button class="reset" id="resetBtn">⟲ reset neutral</button>
+    </div>
+  </div>
+
+  <div class="data-panel">
+    <div class="atom-card">
+      <div class="title">
+        <span>DONOR · ⁷⁴W (left)</span>
+        <span id="donorCharge" class="charge-badge">0</span>
+      </div>
+      <div class="config" id="donorConfig"></div>
+      <div class="binding-grid" id="donorBindingGrid"></div>
+      <div class="stats-explained" id="donorStatsExplained"></div>
+    </div>
+    <div class="atom-card">
+      <div class="title">
+        <span>ACCEPTOR · ⁷⁴W (right)</span>
+        <span id="acceptorCharge" class="charge-badge">0</span>
+      </div>
+      <div class="config" id="acceptorConfig"></div>
+      <div class="binding-grid" id="acceptorBindingGrid"></div>
+      <div class="stats-explained" id="acceptorStatsExplained"></div>
+    </div>
+  </div>
+
+  <div class="reaction-bar" id="reactionBar">
+    <span>W</span><sup>⁰</sup>
+    <span style="color:#6f8fc0;"> + </span>
+    <span>W</span><sup>⁰</sup>
+    <span style="color:#6f8fc0;"> → </span>
+    <span>W</span><sup>⁰</sup>
+    <span style="color:#6f8fc0;"> + </span>
+    <span>W</span><sup>⁰</sup>
+    <span style="color:#6f8fc0;"> (neutral · no transfer)</span>
+  </div>
+
+  <!-- ======== LESSON SECTION ======== -->
+  <div class="lesson-section">
+    <h2>Let's understand this using a tungsten atom (W)</h2>
+    <p style="color:#a9bedf;">Step by step, using the tungsten atom (W, Z = 74) from your lesson notes.</p>
+
+    <!-- 1 -->
+    <h3><span class="num">1</span> Ionization energy = 9.38 eV</h3>
+    <p><b style="color:#e0ecff;">Meaning:</b> The energy required to remove one electron from a neutral tungsten atom.</p>
+    <p>Imagine:</p>
+    <ul>
+      <li>Tungsten atom has <b>74 protons (+)</b>.</li>
+      <li>It has <b>74 electrons (−)</b>.</li>
+      <li>We supply <b>9.38 eV</b> energy.</li>
+      <li>One electron escapes from the atom.</li>
+    </ul>
+    <div class="equation">
+      W + 9.38 eV <span class="arrow">→</span> <span class="pos">W⁺</span> + e⁻
+    </div>
+    <p><b style="color:#e0ecff;">Result:</b> Tungsten becomes positively charged because it has:</p>
+    <ul>
+      <li>74 protons (+)</li>
+      <li>73 electrons (−)</li>
+    </ul>
+    <p>Therefore, it becomes <b class="em-pos" style="color:#ffb7b7;">W⁺</b>.</p>
+
+    <!-- 2 -->
+    <h3><span class="num">2</span> Electron affinity ≈ 0.82 eV</h3>
+    <p><b style="color:#e0ecff;">Meaning:</b> Energy released when a neutral atom accepts an extra electron (approximately; the value depends on the atom and measurement convention).</p>
+    <p>For tungsten:</p>
+    <div class="equation">
+      W + e⁻ <span class="arrow">→</span> <span class="neg">W⁻</span>
+    </div>
+    <p>Now:</p>
+    <ul>
+      <li>Protons = 74</li>
+      <li>Electrons = 75</li>
+      <li>Charge = <b class="em-neg" style="color:#ffb7f0;">−1</b></li>
+    </ul>
+
+    <!-- 3 -->
+    <h3><span class="num">3</span> What does cation (+1) · oxidised mean?</h3>
+    <table class="lesson-table">
+      <thead>
+        <tr><th>Term</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="em-pos">Cation</span></td><td>Positively charged ion</td></tr>
+        <tr><td><span class="em-pos">+1</span></td><td>One more proton than electrons</td></tr>
+        <tr><td><span class="em-pos">Oxidised</span></td><td>Loss of electrons</td></tr>
+        <tr><td><span class="em-neg">Anion</span></td><td>Negatively charged ion</td></tr>
+        <tr><td><span class="em-neg">−1</span></td><td>One extra electron</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 4 -->
+    <h3><span class="num">4</span> Remember this for your exam</h3>
+    <p><b style="color:#ffb7b7;">Loses electron → Oxidation</b></p>
+    <div class="equation">
+      W <span class="arrow">→</span> <span class="pos">W⁺</span> + e⁻
+    </div>
+    <p><b style="color:#b7e0ff;">Gains electron → Reduction</b></p>
+    <div class="equation">
+      W + e⁻ <span class="arrow">→</span> <span class="neg">W⁻</span>
+    </div>
+
+    <div class="lesson-note">
+      <b>One important point:</b> eV (electron volt) is a unit of <b>energy</b>, not electrical charge.
+    </div>
+
+    <div class="exam-box">
+      <div class="q-label">Exam question</div>
+      <div class="q-text">If a neutral tungsten atom loses 2 electrons, what will its charge become: +1, +2, or −2?</div>
+      <div class="q-hint">Hint: losing 2 electrons means 74 protons vs 72 electrons → +2. Try the "⚡⚡ transfer 2 e⁻" button above to see it live.</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="nucleus-dot"></i> nucleus (+)</span>
+    <span><i class="e-dot"></i> electron (−)</span>
+    <span><i class="gain-yellow"></i> traveling e⁻</span>
+    <span><i class="gain-pink"></i> captured e⁻</span>
+    <span><i class="force-dot"></i> electrostatic pull</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('atomCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const BASE_SHELLS = [2, 8, 18, 32, 12, 2];
+  const SHELL_MAX   = [2, 8, 18, 32, 32, 18];
+  const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P'];
+  const BASE_BINDING = [69500, 12100, 2820, 600, 75, 8];
+
+  const SHELL_RADII = [58, 96, 136, 178, 220, 262];
+  const NUCLEUS_RADIUS = 34;
+
+  const SHELL_COLORS = ['#7aaeff', '#8ed9a8', '#ffd966', '#ff9eb5', '#c4a0ff', '#ffb37a'];
+  const SHELL_GLOW   = ['#3f7fe0', '#3fa06e', '#d4a02e', '#c2597a', '#8e6bd9', '#c98a4a'];
+  const ANGULAR_SPEEDS = [0.020, 0.016, 0.012, 0.009, 0.006, 0.004];
+
+  const IE_W = 7.98;   // first ionization energy (eV)
+  const EA_W = 0.82;   // approximate electron affinity (eV)
+
+  const ATOM_CENTERS = [
+    { x: 330, y: 380, label: 'DONOR · ⁷⁴W' },
+    { x: 930, y: 380, label: 'ACCEPTOR · ⁷⁴W' }
+  ];
+
+  const atoms = [
+    { shells: [...BASE_SHELLS], charge: 0, electrons: [], binding: [...BASE_BINDING] },
+    { shells: [...BASE_SHELLS], charge: 0, electrons: [], binding: [...BASE_BINDING] }
+  ];
+
+  let lastTimestamp = 0;
+  let animationFrame = null;
+  let flyingElectrons = [];
+  let forcePulses = [];
+
+  function buildElectrons(atom) {
+    const list = [];
+    for (let s = 0; s < atom.shells.length; s++) {
+      const count = atom.shells[s];
+      for (let i = 0; i < count; i++) {
+        const angle = (i / Math.max(count, 1)) * Math.PI * 2 + s * 0.9;
+        const gainedThreshold = count - Math.max(0, -atom.charge);
+        const gained = (s === 5 && i >= gainedThreshold && atom.charge < 0);
+        list.push({
+          shellIndex: s,
+          angle,
+          speed: ANGULAR_SPEEDS[s] * (0.85 + Math.random() * 0.3),
+          radiusOffset: 0,
+          active: true,
+          gained: gained,
+        });
+      }
+    }
+    atom.electrons = list;
+  }
+
+  function rebuildAll() {
+    buildElectrons(atoms[0]);
+    buildElectrons(atoms[1]);
+  }
+  rebuildAll();
+
+  function updateElectrons(deltaTime) {
+    const factor = Math.min(deltaTime * 60, 2.2);
+    for (const atom of atoms) {
+      for (const e of atom.electrons) {
+        if (!e.active) continue;
+        e.angle += e.speed * factor;
+        if (e.angle > Math.PI * 2) e.angle -= Math.PI * 2;
+      }
+    }
+  }
+
+  function formatBE(ev) {
+    if (ev >= 1000) return (ev / 1000).toFixed(1) + ' keV';
+    return ev.toFixed(0) + ' eV';
+  }
+
+  function drawPositiveNucleus(cx, cy, radius) {
+    ctx.shadowColor = '#ff3a3a';
+    ctx.shadowBlur = 30;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(cx - radius*0.3, cy - radius*0.3, radius*0.2, cx, cy, radius + 5);
+    grad.addColorStop(0, '#ff8a8a');
+    grad.addColorStop(0.5, '#e03a3a');
+    grad.addColorStop(1, '#8a0f0f');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = radius * 0.26;
+    ctx.lineCap = 'round';
+    const arm = radius * 0.52;
+    ctx.beginPath(); ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy + arm); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - arm, cy); ctx.lineTo(cx + arm, cy); ctx.stroke();
+
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = '#ffe2d0';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('W·74', cx, cy + radius + 13);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawElectron(x, y, radius, variant) {
+    let base, mid, glow, minus;
+    if (variant === 'yellow') { base = '#fff9c4'; mid = '#ffd966'; glow = '#ffd966dd'; minus = '#7a5c00'; }
+    else if (variant === 'pink') { base = '#ffe0ec'; mid = '#ff9eb5'; glow = '#ff9eb5dd'; minus = '#7a1f3a'; }
+    else { base = '#3a3a3a'; mid = '#151515'; glow = '#ffffff66'; minus = '#ffffff'; }
+
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(x - radius*0.3, y - radius*0.3, radius*0.15, x, y, radius + 3);
+    grad.addColorStop(0, base);
+    grad.addColorStop(0.6, mid);
+    grad.addColorStop(1, variant === 'black' ? '#000000' : mid);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = minus;
+    ctx.lineWidth = radius * 0.3;
+    ctx.lineCap = 'round';
+    const arm = radius * 0.5;
+    ctx.beginPath(); ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius + 2.2, 0, Math.PI * 2);
+    ctx.strokeStyle = variant === 'black' ? '#ffffff2a' : '#ffffff50';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
+
+  function drawShellBindingLabels(atomIndex) {
+    const center = ATOM_CENTERS[atomIndex];
+    const atom = atoms[atomIndex];
+
+    for (let s = 0; s < SHELL_RADII.length; s++) {
+      const r = SHELL_RADII[s];
+      const be = atom.binding[s];
+      const label = formatBE(be);
+
+      const angle = Math.PI * 0.78 + s * 0.08;
+      const lx = center.x + Math.cos(angle) * (r + 2);
+      const ly = center.y + Math.sin(angle) * (r + 2);
+
+      ctx.save();
+      ctx.font = 'bold 9px "Courier New", monospace';
+      const w = 56, h = 15;
+      const bx = lx - w / 2;
+      const by = ly - h / 2;
+
+      ctx.shadowColor = SHELL_GLOW[s];
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, w, h, 7);
+      else ctx.rect(bx, by, w, h);
+      ctx.fillStyle = '#080c14dd';
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = SHELL_COLORS[s] + '90';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      ctx.fillStyle = SHELL_COLORS[s] + 'f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly + 0.5);
+      ctx.restore();
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawIonBadge(atomIndex) {
+    const center = ATOM_CENTERS[atomIndex];
+    const atom = atoms[atomIndex];
+    const charge = atom.charge;
+    if (charge === 0) return;
+
+    const isPositive = charge > 0;
+    const badgeText = isPositive ? `+${charge}` : `${charge}`;
+    const bx = center.x;
+    const by = center.y - SHELL_RADII[5] - 70;
+
+    const w = 118, h = 48, r = 24;
+    const glowCol = isPositive ? '#ff3a3a' : '#d45ac2';
+    const fillCol = isPositive ? '#2d0f0f' : '#2d0f24';
+    const textCol = isPositive ? '#ffb7b7' : '#ffb7f0';
+    const borderCol = isPositive ? '#c25a5a' : '#b34a9e';
+
+    ctx.save();
+    ctx.shadowColor = glowCol;
+    ctx.shadowBlur = 34;
+
+    const x0 = bx - w/2, y0 = by - h/2;
+    ctx.beginPath();
+    ctx.moveTo(x0 + r, y0);
+    ctx.lineTo(x0 + w - r, y0);
+    ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+    ctx.lineTo(x0 + w, y0 + h - r);
+    ctx.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+    ctx.lineTo(x0 + r, y0 + h);
+    ctx.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
+    ctx.lineTo(x0, y0 + r);
+    ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(x0, y0, x0, y0 + h);
+    grad.addColorStop(0, fillCol);
+    grad.addColorStop(1, isPositive ? '#1a0808' : '#1a0818');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 26px "Courier New", monospace';
+    ctx.fillStyle = textCol;
+    ctx.shadowColor = glowCol;
+    ctx.shadowBlur = 18;
+    ctx.fillText(badgeText, bx, by + 2);
+
+    ctx.shadowBlur = 0;
+    ctx.font = 'bold 9px "Segoe UI", sans-serif';
+    ctx.fillStyle = isPositive ? '#ff9a9a' : '#ff9ad4';
+    ctx.fillText(isPositive ? 'CATION' : 'ANION', bx, by - h/2 + 12);
+
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawForcePulses() {
+    const now = performance.now();
+    for (let i = forcePulses.length - 1; i >= 0; i--) {
+      const p = forcePulses[i];
+      const t = (now - p.startTime) / p.duration;
+      if (t >= 1) { forcePulses.splice(i, 1); continue; }
+      const alpha = Math.sin(t * Math.PI) * 0.65;
+      ctx.beginPath();
+      ctx.moveTo(p.x1, p.y1);
+      ctx.lineTo(p.x2, p.y2);
+      ctx.strokeStyle = `rgba(255, 107, 107, ${alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawAtom(atomIndex) {
+    const center = ATOM_CENTERS[atomIndex];
+    const atom = atoms[atomIndex];
+
+    for (let s = 0; s < SHELL_RADII.length; s++) {
+      const r = SHELL_RADII[s];
+      ctx.shadowColor = SHELL_GLOW[s];
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = SHELL_COLORS[s] + '28';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = SHELL_COLORS[s] + '90';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.shadowBlur = 5;
+      ctx.font = 'bold 10px "Segoe UI", monospace';
+      ctx.fillStyle = SHELL_COLORS[s] + 'd0';
+      const ang = -Math.PI / 2 + s * 0.55;
+      ctx.fillText(SHELL_NAMES[s],
+        center.x + Math.cos(ang) * (r + 12) - 4,
+        center.y + Math.sin(ang) * (r + 12) + 4);
+    }
+    ctx.shadowBlur = 0;
+
+    drawShellBindingLabels(atomIndex);
+    drawPositiveNucleus(center.x, center.y, NUCLEUS_RADIUS);
+
+    for (const e of atom.electrons) {
+      if (!e.active) continue;
+      const baseR = SHELL_RADII[e.shellIndex];
+      const r = baseR + e.radiusOffset;
+      const x = center.x + Math.cos(e.angle) * r;
+      const y = center.y + Math.sin(e.angle) * r;
+
+      const tx = center.x + Math.cos(e.angle - 0.16) * r;
+      const ty = center.y + Math.sin(e.angle - 0.16) * r;
+      ctx.shadowColor = '#ffffff40';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff12';
+      ctx.fill();
+
+      let variant = 'black';
+      if (e.gained) variant = 'pink';
+      drawElectron(x, y, 7.5, variant);
+    }
+    ctx.shadowBlur = 0;
+
+    ctx.font = 'bold 12px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#aac4e8';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#3f6fb0';
+    ctx.textAlign = 'center';
+    ctx.fillText(center.label, center.x, center.y + SHELL_RADII[5] + 46);
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'left';
+
+    drawIonBadge(atomIndex);
+  }
+
+  function drawFlyingElectrons() {
+    const now = performance.now();
+    for (let i = flyingElectrons.length - 1; i >= 0; i--) {
+      const f = flyingElectrons[i];
+      const t = Math.min(1, (now - f.startTime) / f.duration);
+      const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+
+      const x = f.startX + (f.endX - f.startX) * ease;
+      const yBase = f.startY + (f.endY - f.startY) * ease;
+      const arc = -Math.sin(ease * Math.PI) * 70;
+      const y = yBase + arc;
+
+      ctx.shadowColor = '#ffd966';
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd96628';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      drawElectron(x, y, 9.5, 'yellow');
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const bg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, 900);
+    bg.addColorStop(0, '#0f1a2e');
+    bg.addColorStop(0.7, '#0a101e');
+    bg.addColorStop(1, '#04070e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const donor = ATOM_CENTERS[0];
+    const acceptor = ATOM_CENTERS[1];
+    ctx.beginPath();
+    ctx.moveTo(donor.x + 60, donor.y - 30);
+    ctx.lineTo(acceptor.x - 60, acceptor.y - 30);
+    ctx.strokeStyle = '#3f6fb038';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([7, 11]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const midX = (donor.x + acceptor.x) / 2;
+    const midY = donor.y - 30;
+    ctx.fillStyle = '#5f8fd080';
+    ctx.beginPath();
+    ctx.moveTo(midX + 16, midY);
+    ctx.lineTo(midX - 5, midY - 8);
+    ctx.lineTo(midX - 5, midY + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    drawAtom(0);
+    drawAtom(1);
+    drawForcePulses();
+    drawFlyingElectrons();
+
+    ctx.font = 'bold 17px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#c8d8ff';
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#3f6fb0';
+    ctx.textAlign = 'center';
+    ctx.fillText('electron transfer · ⁷⁴W → ⁷⁴W · binding energies per shell (eV)', canvas.width/2, 40);
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'left';
+  }
+
+  function buildBindingGrid(atom) {
+    let html = '';
+    for (let s = 0; s < SHELL_NAMES.length; s++) {
+      const be = atom.binding[s];
+      html += `<div class="binding-item">
+        <span class="sh">${SHELL_NAMES[s]}</span>
+        <span class="be">${formatBE(be)}</span>
+      </div>`;
+    }
+    return html;
+  }
+
+  function buildStatsExplained(atom) {
+    const ie = IE_W + atom.charge * 1.4;
+    const ea = atom.charge < 0 ? EA_W + 0.4 * (-atom.charge) : EA_W;
+    const ieDisplay = ie.toFixed(2) + ' eV';
+    const eaDisplay = ea.toFixed(2) + ' eV';
+
+    const state = atom.charge > 0 ? 'cation' : (atom.charge < 0 ? 'anion' : 'neutral');
+    const stateMeaning = atom.charge > 0
+      ? `lost ${atom.charge} electron${atom.charge > 1 ? 's' : ''} → now positive`
+      : (atom.charge < 0
+        ? `gained ${-atom.charge} electron${-atom.charge > 1 ? 's' : ''} → now negative`
