@@ -573,428 +573,196 @@
 </div>
 
 <script>
-(function() {
-  const canvas = document.getElementById('atomCanvas');
-  const ctx = canvas.getContext('2d');
+(() => {
+  "use strict";
+  const canvas = document.getElementById("atomCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
 
+  const SHELL_NAMES = ["K", "L", "M", "N", "O", "P"];
   const BASE_SHELLS = [2, 8, 18, 32, 12, 2];
-  const SHELL_MAX   = [2, 8, 18, 32, 32, 18];
-  const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P'];
-  const BASE_BINDING = [69500, 12100, 2820, 600, 75, 8];
-
   const SHELL_RADII = [58, 96, 136, 178, 220, 262];
-  const NUCLEUS_RADIUS = 34;
-
-  const SHELL_COLORS = ['#7aaeff', '#8ed9a8', '#ffd966', '#ff9eb5', '#c4a0ff', '#ffb37a'];
-  const SHELL_GLOW   = ['#3f7fe0', '#3fa06e', '#d4a02e', '#c2597a', '#8e6bd9', '#c98a4a'];
+  const SHELL_COLORS = ["#7aaeff", "#8ed9a8", "#ffd966", "#ff9eb5", "#c4a0ff", "#ffb37a"];
+  const SHELL_GLOW = ["#3f7fe0", "#3fa06e", "#d4a02e", "#c2597a", "#8e6bd9", "#c98a4a"];
   const ANGULAR_SPEEDS = [0.020, 0.016, 0.012, 0.009, 0.006, 0.004];
-
-  const IE_W = 7.98;   // first ionization energy (eV)
-  const EA_W = 0.82;   // approximate electron affinity (eV)
-
-  const ATOM_CENTERS = [
-    { x: 330, y: 380, label: 'DONOR · ⁷⁴W' },
-    { x: 930, y: 380, label: 'ACCEPTOR · ⁷⁴W' }
-  ];
-
+  const CENTERS = [{x:330,y:380,label:"DONOR · ⁷⁴W"},{x:930,y:380,label:"ACCEPTOR · ⁷⁴W"}];
   const atoms = [
-    { shells: [...BASE_SHELLS], charge: 0, electrons: [], binding: [...BASE_BINDING] },
-    { shells: [...BASE_SHELLS], charge: 0, electrons: [], binding: [...BASE_BINDING] }
+    {shells:BASE_SHELLS.slice(), charge:0, electrons:[]},
+    {shells:BASE_SHELLS.slice(), charge:0, electrons:[]}
   ];
+  let flying = [];
+  let pulses = [];
+  let lastTime = 0;
+  let busy = false;
+  let raf = 0;
 
-  let lastTimestamp = 0;
-  let animationFrame = null;
-  let flyingElectrons = [];
-  let forcePulses = [];
+  const total = (a) => a.shells.reduce((sum,n)=>sum+n,0);
+  const fmtBE = (v) => v >= 1000 ? (v/1000).toFixed(1)+" keV" : v+" eV";
 
   function buildElectrons(atom) {
-    const list = [];
-    for (let s = 0; s < atom.shells.length; s++) {
-      const count = atom.shells[s];
-      for (let i = 0; i < count; i++) {
-        const angle = (i / Math.max(count, 1)) * Math.PI * 2 + s * 0.9;
-        const gainedThreshold = count - Math.max(0, -atom.charge);
-        const gained = (s === 5 && i >= gainedThreshold && atom.charge < 0);
-        list.push({
-          shellIndex: s,
-          angle,
-          speed: ANGULAR_SPEEDS[s] * (0.85 + Math.random() * 0.3),
-          radiusOffset: 0,
-          active: true,
-          gained: gained,
+    atom.electrons = [];
+    atom.shells.forEach((count, shell) => {
+      for (let i=0;i<count;i++) {
+        atom.electrons.push({
+          shell, angle:(i/Math.max(count,1))*Math.PI*2+shell*.9,
+          speed:ANGULAR_SPEEDS[shell]*(.88+Math.random()*.24)
         });
       }
-    }
-    atom.electrons = list;
+    });
   }
+  function rebuild() { atoms.forEach(buildElectrons); }
 
-  function rebuildAll() {
-    buildElectrons(atoms[0]);
-    buildElectrons(atoms[1]);
+  function drawNucleus(x,y) {
+    const g=ctx.createRadialGradient(x-10,y-12,4,x,y,39);
+    g.addColorStop(0,"#ffaaaa"); g.addColorStop(.5,"#e03a3a"); g.addColorStop(1,"#8a0f0f");
+    ctx.save(); ctx.shadowColor="#ff3a3a"; ctx.shadowBlur=28;
+    ctx.beginPath(); ctx.arc(x,y,34,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+    ctx.shadowBlur=0; ctx.strokeStyle="#fff"; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke();
+    ctx.fillStyle="#ffe2d0"; ctx.font="bold 9px monospace"; ctx.textAlign="center";
+    ctx.fillText("W · 74",x,y+48); ctx.restore();
   }
-  rebuildAll();
-
-  function updateElectrons(deltaTime) {
-    const factor = Math.min(deltaTime * 60, 2.2);
-    for (const atom of atoms) {
-      for (const e of atom.electrons) {
-        if (!e.active) continue;
-        e.angle += e.speed * factor;
-        if (e.angle > Math.PI * 2) e.angle -= Math.PI * 2;
-      }
-    }
+  function drawElectron(x,y,r,color) {
+    ctx.save(); ctx.shadowColor=color; ctx.shadowBlur=17;
+    const g=ctx.createRadialGradient(x-r*.3,y-r*.35,1,x,y,r);
+    g.addColorStop(0,"#fff"); g.addColorStop(.35,color); g.addColorStop(1,color);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0; ctx.strokeStyle="#ffffffbb"; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(x-r*.35,y); ctx.lineTo(x+r*.35,y); ctx.stroke();
+    ctx.restore();
   }
-
-  function formatBE(ev) {
-    if (ev >= 1000) return (ev / 1000).toFixed(1) + ' keV';
-    return ev.toFixed(0) + ' eV';
+  function roundedLabel(x,y,w,h,text,color) {
+    ctx.save(); ctx.fillStyle="#080c14e8"; ctx.strokeStyle=color; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(x-w/2,y-h/2,w,h,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=color; ctx.font="bold 9px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(text,x,y); ctx.restore();
   }
-
-  function drawPositiveNucleus(cx, cy, radius) {
-    ctx.shadowColor = '#ff3a3a';
-    ctx.shadowBlur = 30;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    const grad = ctx.createRadialGradient(cx - radius*0.3, cy - radius*0.3, radius*0.2, cx, cy, radius + 5);
-    grad.addColorStop(0, '#ff8a8a');
-    grad.addColorStop(0.5, '#e03a3a');
-    grad.addColorStop(1, '#8a0f0f');
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = radius * 0.26;
-    ctx.lineCap = 'round';
-    const arm = radius * 0.52;
-    ctx.beginPath(); ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy + arm); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx - arm, cy); ctx.lineTo(cx + arm, cy); ctx.stroke();
-
-    ctx.font = 'bold 9px monospace';
-    ctx.fillStyle = '#ffe2d0';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('W·74', cx, cy + radius + 13);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-  }
-
-  function drawElectron(x, y, radius, variant) {
-    let base, mid, glow, minus;
-    if (variant === 'yellow') { base = '#fff9c4'; mid = '#ffd966'; glow = '#ffd966dd'; minus = '#7a5c00'; }
-    else if (variant === 'pink') { base = '#ffe0ec'; mid = '#ff9eb5'; glow = '#ff9eb5dd'; minus = '#7a1f3a'; }
-    else { base = '#3a3a3a'; mid = '#151515'; glow = '#ffffff66'; minus = '#ffffff'; }
-
-    ctx.shadowColor = glow;
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    const grad = ctx.createRadialGradient(x - radius*0.3, y - radius*0.3, radius*0.15, x, y, radius + 3);
-    grad.addColorStop(0, base);
-    grad.addColorStop(0.6, mid);
-    grad.addColorStop(1, variant === 'black' ? '#000000' : mid);
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = minus;
-    ctx.lineWidth = radius * 0.3;
-    ctx.lineCap = 'round';
-    const arm = radius * 0.5;
-    ctx.beginPath(); ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(x, y, radius + 2.2, 0, Math.PI * 2);
-    ctx.strokeStyle = variant === 'black' ? '#ffffff2a' : '#ffffff50';
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-  }
-
-  function drawShellBindingLabels(atomIndex) {
-    const center = ATOM_CENTERS[atomIndex];
-    const atom = atoms[atomIndex];
-
-    for (let s = 0; s < SHELL_RADII.length; s++) {
-      const r = SHELL_RADII[s];
-      const be = atom.binding[s];
-      const label = formatBE(be);
-
-      const angle = Math.PI * 0.78 + s * 0.08;
-      const lx = center.x + Math.cos(angle) * (r + 2);
-      const ly = center.y + Math.sin(angle) * (r + 2);
-
-      ctx.save();
-      ctx.font = 'bold 9px "Courier New", monospace';
-      const w = 56, h = 15;
-      const bx = lx - w / 2;
-      const by = ly - h / 2;
-
-      ctx.shadowColor = SHELL_GLOW[s];
-      ctx.shadowBlur = 6;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(bx, by, w, h, 7);
-      else ctx.rect(bx, by, w, h);
-      ctx.fillStyle = '#080c14dd';
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = SHELL_COLORS[s] + '90';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-
-      ctx.fillStyle = SHELL_COLORS[s] + 'f0';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, lx, ly + 0.5);
+  function drawAtom(index) {
+    const atom=atoms[index], c=CENTERS[index];
+    SHELL_RADII.forEach((r,s) => {
+      ctx.save(); ctx.beginPath(); ctx.arc(c.x,c.y,r,0,Math.PI*2);
+      ctx.strokeStyle=SHELL_COLORS[s]+"88"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]);
+      ctx.shadowColor=SHELL_GLOW[s]; ctx.shadowBlur=12; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=SHELL_COLORS[s]; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+      const a=-Math.PI/2+s*.55; ctx.fillText(SHELL_NAMES[s],c.x+Math.cos(a)*(r+12),c.y+Math.sin(a)*(r+12));
+      const be=[69500,12100,2820,600,75,8][s];
+      roundedLabel(c.x+Math.cos(2.45+s*.08)*(r+2),c.y+Math.sin(2.45+s*.08)*(r+2),55,15,fmtBE(be),SHELL_COLORS[s]);
+      ctx.restore();
+    });
+    drawNucleus(c.x,c.y);
+    atom.electrons.forEach(e=>{
+      const r=SHELL_RADII[e.shell], x=c.x+Math.cos(e.angle)*r, y=c.y+Math.sin(e.angle)*r;
+      drawElectron(x,y,7.2,"#dce8ff");
+    });
+    ctx.save(); ctx.fillStyle="#aac4e8"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(c.label,c.x,c.y+SHELL_RADII[5]+46); ctx.restore();
+    if(atom.charge!==0){
+      const positive=atom.charge>0, text=(positive?"+":"")+atom.charge;
+      const y=c.y-SHELL_RADII[5]-67;
+      ctx.save(); ctx.shadowColor=positive?"#ff4e4e":"#ed70d0"; ctx.shadowBlur=26;
+      ctx.fillStyle=positive?"#351010":"#35102c"; ctx.strokeStyle=positive?"#e76b6b":"#db70c6"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.roundRect(c.x-55,y-23,110,46,20); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur=0; ctx.fillStyle=positive?"#ffb7b7":"#ffb7f0"; ctx.font="bold 24px monospace"; ctx.textAlign="center";
+      ctx.fillText(text,c.x,y+5); ctx.font="bold 9px sans-serif"; ctx.fillText(positive?"CATION":"ANION",c.x,y-12);
       ctx.restore();
     }
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
   }
-
-  function drawIonBadge(atomIndex) {
-    const center = ATOM_CENTERS[atomIndex];
-    const atom = atoms[atomIndex];
-    const charge = atom.charge;
-    if (charge === 0) return;
-
-    const isPositive = charge > 0;
-    const badgeText = isPositive ? `+${charge}` : `${charge}`;
-    const bx = center.x;
-    const by = center.y - SHELL_RADII[5] - 70;
-
-    const w = 118, h = 48, r = 24;
-    const glowCol = isPositive ? '#ff3a3a' : '#d45ac2';
-    const fillCol = isPositive ? '#2d0f0f' : '#2d0f24';
-    const textCol = isPositive ? '#ffb7b7' : '#ffb7f0';
-    const borderCol = isPositive ? '#c25a5a' : '#b34a9e';
-
-    ctx.save();
-    ctx.shadowColor = glowCol;
-    ctx.shadowBlur = 34;
-
-    const x0 = bx - w/2, y0 = by - h/2;
-    ctx.beginPath();
-    ctx.moveTo(x0 + r, y0);
-    ctx.lineTo(x0 + w - r, y0);
-    ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
-    ctx.lineTo(x0 + w, y0 + h - r);
-    ctx.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
-    ctx.lineTo(x0 + r, y0 + h);
-    ctx.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
-    ctx.lineTo(x0, y0 + r);
-    ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
-    ctx.closePath();
-
-    const grad = ctx.createLinearGradient(x0, y0, x0, y0 + h);
-    grad.addColorStop(0, fillCol);
-    grad.addColorStop(1, isPositive ? '#1a0808' : '#1a0818');
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 26px "Courier New", monospace';
-    ctx.fillStyle = textCol;
-    ctx.shadowColor = glowCol;
-    ctx.shadowBlur = 18;
-    ctx.fillText(badgeText, bx, by + 2);
-
-    ctx.shadowBlur = 0;
-    ctx.font = 'bold 9px "Segoe UI", sans-serif';
-    ctx.fillStyle = isPositive ? '#ff9a9a' : '#ff9ad4';
-    ctx.fillText(isPositive ? 'CATION' : 'ANION', bx, by - h/2 + 12);
-
-    ctx.restore();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
+  function drawFlying() {
+    const now=performance.now();
+    flying=flying.filter(f=>{
+      const t=Math.min(1,(now-f.start)/f.duration);
+      const ease=t*t*(3-2*t), x=f.x1+(f.x2-f.x1)*ease;
+      const y=f.y1+(f.y2-f.y1)*ease-Math.sin(Math.PI*ease)*75;
+      ctx.save(); ctx.shadowColor="#ffd966"; ctx.shadowBlur=30;
+      ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fillStyle="#ffd96644"; ctx.fill(); ctx.restore();
+      drawElectron(x,y,10,"#ffd966");
+      return t<1;
+    });
   }
-
-  function drawForcePulses() {
-    const now = performance.now();
-    for (let i = forcePulses.length - 1; i >= 0; i--) {
-      const p = forcePulses[i];
-      const t = (now - p.startTime) / p.duration;
-      if (t >= 1) { forcePulses.splice(i, 1); continue; }
-      const alpha = Math.sin(t * Math.PI) * 0.65;
-      ctx.beginPath();
-      ctx.moveTo(p.x1, p.y1);
-      ctx.lineTo(p.x2, p.y2);
-      ctx.strokeStyle = `rgba(255, 107, 107, ${alpha})`;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 7]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-  }
-
-  function drawAtom(atomIndex) {
-    const center = ATOM_CENTERS[atomIndex];
-    const atom = atoms[atomIndex];
-
-    for (let s = 0; s < SHELL_RADII.length; s++) {
-      const r = SHELL_RADII[s];
-      ctx.shadowColor = SHELL_GLOW[s];
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = SHELL_COLORS[s] + '28';
-      ctx.lineWidth = 2.0;
-      ctx.stroke();
-
-      ctx.shadowBlur = 9;
-      ctx.beginPath();
-      ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = SHELL_COLORS[s] + '90';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 8]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.shadowBlur = 5;
-      ctx.font = 'bold 10px "Segoe UI", monospace';
-      ctx.fillStyle = SHELL_COLORS[s] + 'd0';
-      const ang = -Math.PI / 2 + s * 0.55;
-      ctx.fillText(SHELL_NAMES[s],
-        center.x + Math.cos(ang) * (r + 12) - 4,
-        center.y + Math.sin(ang) * (r + 12) + 4);
-    }
-    ctx.shadowBlur = 0;
-
-    drawShellBindingLabels(atomIndex);
-    drawPositiveNucleus(center.x, center.y, NUCLEUS_RADIUS);
-
-    for (const e of atom.electrons) {
-      if (!e.active) continue;
-      const baseR = SHELL_RADII[e.shellIndex];
-      const r = baseR + e.radiusOffset;
-      const x = center.x + Math.cos(e.angle) * r;
-      const y = center.y + Math.sin(e.angle) * r;
-
-      const tx = center.x + Math.cos(e.angle - 0.16) * r;
-      const ty = center.y + Math.sin(e.angle - 0.16) * r;
-      ctx.shadowColor = '#ffffff40';
-      ctx.shadowBlur = 6;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff12';
-      ctx.fill();
-
-      let variant = 'black';
-      if (e.gained) variant = 'pink';
-      drawElectron(x, y, 7.5, variant);
-    }
-    ctx.shadowBlur = 0;
-
-    ctx.font = 'bold 12px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#aac4e8';
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#3f6fb0';
-    ctx.textAlign = 'center';
-    ctx.fillText(center.label, center.x, center.y + SHELL_RADII[5] + 46);
-    ctx.shadowBlur = 0;
-    ctx.textAlign = 'left';
-
-    drawIonBadge(atomIndex);
-  }
-
-  function drawFlyingElectrons() {
-    const now = performance.now();
-    for (let i = flyingElectrons.length - 1; i >= 0; i--) {
-      const f = flyingElectrons[i];
-      const t = Math.min(1, (now - f.startTime) / f.duration);
-      const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
-
-      const x = f.startX + (f.endX - f.startX) * ease;
-      const yBase = f.startY + (f.endY - f.startY) * ease;
-      const arc = -Math.sin(ease * Math.PI) * 70;
-      const y = yBase + arc;
-
-      ctx.shadowColor = '#ffd966';
-      ctx.shadowBlur = 30;
-      ctx.beginPath();
-      ctx.arc(x, y, 15, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffd96628';
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      drawElectron(x, y, 9.5, 'yellow');
-    }
-  }
-
   function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const bg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, 900);
-    bg.addColorStop(0, '#0f1a2e');
-    bg.addColorStop(0.7, '#0a101e');
-    bg.addColorStop(1, '#04070e');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const donor = ATOM_CENTERS[0];
-    const acceptor = ATOM_CENTERS[1];
-    ctx.beginPath();
-    ctx.moveTo(donor.x + 60, donor.y - 30);
-    ctx.lineTo(acceptor.x - 60, acceptor.y - 30);
-    ctx.strokeStyle = '#3f6fb038';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([7, 11]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    const midX = (donor.x + acceptor.x) / 2;
-    const midY = donor.y - 30;
-    ctx.fillStyle = '#5f8fd080';
-    ctx.beginPath();
-    ctx.moveTo(midX + 16, midY);
-    ctx.lineTo(midX - 5, midY - 8);
-    ctx.lineTo(midX - 5, midY + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    drawAtom(0);
-    drawAtom(1);
-    drawForcePulses();
-    drawFlyingElectrons();
-
-    ctx.font = 'bold 17px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#c8d8ff';
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = '#3f6fb0';
-    ctx.textAlign = 'center';
-    ctx.fillText('electron transfer · ⁷⁴W → ⁷⁴W · binding energies per shell (eV)', canvas.width/2, 40);
-    ctx.shadowBlur = 0;
-    ctx.textAlign = 'left';
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const bg=ctx.createRadialGradient(630,350,30,630,350,900);
+    bg.addColorStop(0,"#14213a"); bg.addColorStop(.72,"#080e1b"); bg.addColorStop(1,"#03060d");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.save(); ctx.strokeStyle="#5f8fd055"; ctx.lineWidth=2; ctx.setLineDash([8,12]);
+    ctx.beginPath(); ctx.moveTo(395,350); ctx.lineTo(865,350); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#8fb8ff"; ctx.beginPath(); ctx.moveTo(640,350); ctx.lineTo(625,342); ctx.lineTo(625,358); ctx.closePath(); ctx.fill();
+    ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#d5e4ff";
+    ctx.shadowColor="#3f6fb0"; ctx.shadowBlur=12; ctx.fillText("ELECTRON TRANSFER · TUNGSTEN (Z = 74)",630,34); ctx.restore();
+    drawAtom(0); drawAtom(1); drawFlying();
   }
-
-  function buildBindingGrid(atom) {
-    let html = '';
-    for (let s = 0; s < SHELL_NAMES.length; s++) {
-      const be = atom.binding[s];
-      html += `<div class="binding-item">
-        <span class="sh">${SHELL_NAMES[s]}</span>
-        <span class="be">${formatBE(be)}</span>
-      </div>`;
-    }
-    return html;
+  function configText(atom) {
+    return "<b>Atomic number:</b> 74 &nbsp; <b>Protons:</b> 74<br><b>Electrons:</b> "+total(atom)+
+      " &nbsp; <b>Shell distribution:</b> "+atom.shells.join(" · ")+"<br><b>Electron configuration:</b> [Xe] 4f¹⁴ 5d⁴ 6s²";
   }
-
-  function buildStatsExplained(atom) {
-    const ie = IE_W + atom.charge * 1.4;
-    const ea = atom.charge < 0 ? EA_W + 0.4 * (-atom.charge) : EA_W;
-    const ieDisplay = ie.toFixed(2) + ' eV';
-    const eaDisplay = ea.toFixed(2) + ' eV';
-
-    const state = atom.charge > 0 ? 'cation' : (atom.charge < 0 ? 'anion' : 'neutral');
-    const stateMeaning = atom.charge > 0
-      ? `lost ${atom.charge} electron${atom.charge > 1 ? 's' : ''} → now positive`
-      : (atom.charge < 0
-        ? `gained ${-atom.charge} electron${-atom.charge > 1 ? 's' : ''} → now negative`
+  function statsHTML(atom) {
+    const state=atom.charge>0?"CATION":atom.charge<0?"ANION":"NEUTRAL";
+    const charge=atom.charge>0?"+"+atom.charge:String(atom.charge);
+    const p=74,e=total(atom);
+    return '<div class="stat-row '+(atom.charge>0?"hot":atom.charge<0?"cool":"neutral-state")+'"><div class="label">ION STATE <span class="val">'+state+'</span></div><div class="meaning">'+p+' protons and '+e+' electrons; net charge '+charge+'.</div></div>'+
+      '<div class="stat-row"><div class="label">ELECTRON BALANCE <span class="val">'+(p===e?"balanced":p>e?"electron deficit":"extra electron")+'</span></div><div class="meaning">'+(p===e?"Equal positive and negative charges.":p>e?"Losing electrons leaves more protons than electrons.":"Gaining electrons gives more electrons than protons.")+'</div></div>';
+  }
+  function renderPanels() {
+    const d=atoms[0],a=atoms[1];
+    $("donorCharge").textContent=d.charge>0?"+"+d.charge:String(d.charge);
+    $("acceptorCharge").textContent=a.charge>0?"+"+a.charge:String(a.charge);
+    $("donorCharge").className="charge-badge"+(d.charge>0?" positive":d.charge<0?" negative":"");
+    $("acceptorCharge").className="charge-badge"+(a.charge>0?" positive":a.charge<0?" negative":"");
+    $("donorConfig").innerHTML=configText(d); $("acceptorConfig").innerHTML=configText(a);
+    const grid=(atom)=>SHELL_NAMES.map((n,i)=>'<div class="binding-item"><span class="sh">'+n+'</span><span class="be">'+fmtBE([69500,12100,2820,600,75,8][i])+'</span></div>').join("");
+    $("donorBindingGrid").innerHTML=grid(d); $("acceptorBindingGrid").innerHTML=grid(a);
+    $("donorStatsExplained").innerHTML=statsHTML(d); $("acceptorStatsExplained").innerHTML=statsHTML(a);
+    const ds=d.charge,as=a.charge;
+    const donorFormula=ds===0?"W⁰": "W"+(ds>0?"⁺":"⁻")+(Math.abs(ds)>1?Math.abs(ds):"");
+    const acceptFormula=as===0?"W⁰": "W"+(as>0?"⁺":"⁻")+(Math.abs(as)>1?Math.abs(as):"");
+    $("reactionBar").innerHTML='<span>'+donorFormula+'</span><span style="color:#6f8fc0"> + </span><span>'+acceptFormula+'</span><span style="color:#6f8fc0"> &nbsp; · &nbsp; electron transfer complete</span>';
+  }
+  function setButtons() {
+    ["transferBtn","transfer2Btn","resetBtn"].forEach(id=>$(id).disabled=busy);
+  }
+  function transfer(count) {
+    if(busy || atoms[0].shells[5]<count) return;
+    busy=true; setButtons();
+    let completed=0;
+    const sendOne=()=>{
+      const donor=atoms[0], receiver=atoms[1];
+      if(donor.shells[5]<=0){finish();return;}
+      const c1=CENTERS[0],c2=CENTERS[1];
+      const start=performance.now();
+      flying.push({x1:c1.x+Math.cos(-Math.PI/2)*SHELL_RADII[5],y1:c1.y-SHELL_RADII[5],x2:c2.x+Math.cos(-Math.PI/2)*SHELL_RADII[5],y2:c2.y-SHELL_RADII[5],start,duration:1050});
+      pulses.push({start,duration:1050});
+      window.setTimeout(()=>{
+        donor.shells[5]--; donor.charge++;
+        receiver.shells[5]++; receiver.charge--;
+        rebuild(); renderPanels(); completed++;
+        if(completed<count) window.setTimeout(sendOne,250); else finish();
+      },1050);
+    };
+    const finish=()=>{busy=false;setButtons();renderPanels();};
+    sendOne();
+  }
+  function reset() {
+    if(busy)return;
+    atoms.forEach(a=>{a.shells=BASE_SHELLS.slice();a.charge=0;});
+    flying=[]; rebuild(); renderPanels();
+    $("reactionBar").innerHTML='<span>W</span><sup>⁰</sup><span style="color:#6f8fc0"> + </span><span>W</span><sup>⁰</sup><span style="color:#6f8fc0"> → </span><span>W</span><sup>⁰</sup><span style="color:#6f8fc0"> + </span><span>W</span><sup>⁰</sup><span style="color:#6f8fc0"> (neutral · no transfer)</span>';
+  }
+  function frame(time) {
+    const dt=lastTime?Math.min((time-lastTime)/16.67,2):1; lastTime=time;
+    atoms.forEach(atom=>atom.electrons.forEach(e=>{e.angle=(e.angle+e.speed*dt)%(Math.PI*2);}));
+    draw(); raf=requestAnimationFrame(frame);
+  }
+  $("transferBtn").addEventListener("click",()=>transfer(1));
+  $("transfer2Btn").addEventListener("click",()=>transfer(2));
+  $("resetBtn").addEventListener("click",reset);
+  rebuild(); renderPanels(); setButtons();
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Keep the lesson usable; animation remains available through the transfer controls.
+  }
+  if(raf)cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
