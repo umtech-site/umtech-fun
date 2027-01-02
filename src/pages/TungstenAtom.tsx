@@ -31,7 +31,9 @@ function AtomScene({ counts, running, charge }: { counts: number[]; running: boo
               style={{
                 background: COLORS[shellIndex],
                 boxShadow: `0 0 8px 2px ${COLORS[shellIndex]}, 0 0 18px ${COLORS[shellIndex]}99`,
-                left: `calc(50% + ${Math.cos(angle) * 50}%)`,\n                top: `calc(50% + ${Math.sin(angle) * 50}%)`,\n                transform: "translate(-50%,-50%)",
+                left: `calc(50% + ${Math.cos(angle) * 50}%)`,
+                top: `calc(50% + ${Math.sin(angle) * 50}%)`,
+                transform: "translate(-50%,-50%)",
               }} />;
           })}
           <span className="absolute -right-3 -top-3 rounded-full border px-2 py-0.5 text-[10px] font-black"
