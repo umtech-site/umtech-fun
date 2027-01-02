@@ -449,6 +449,12 @@
     html[data-theme="ember"] { --ui-bg:#1b0c07; --ui-card:rgba(40,19,10,.93); --ui-panel:#28140c; --ui-panel-soft:#35190e; --ui-text:#ffeadb; --ui-muted:#d8aa91; --ui-border:#8a4828; --ui-primary:#fb783c; --ui-primary-soft:#4a2112; --ui-button:#3a1c10; --ui-canvas:#160a06; --ui-table:#3a1c10; }
     html[data-theme="frost"] { --ui-bg:#eaf1f8; --ui-card:rgba(255,255,255,.94); --ui-panel:#f5f8fc; --ui-panel-soft:#e8eff7; --ui-text:#17263b; --ui-muted:#53677f; --ui-border:#c3d2e2; --ui-primary:#2563c5; --ui-primary-soft:#dce9fa; --ui-button:#e2ebf6; --ui-canvas:#edf3fa; --ui-table:#dce7f4; }
     html[data-theme="matrix"] { --ui-bg:#030b06; --ui-card:rgba(5,20,10,.94); --ui-panel:#08190d; --ui-panel-soft:#0d2414; --ui-text:#d7ffe0; --ui-muted:#8bc99a; --ui-border:#1e6335; --ui-primary:#39e66b; --ui-primary-soft:#10351b; --ui-button:#10301a; --ui-canvas:#030d07; --ui-table:#10301a; }
+    /* Palette used by the live canvas animation, not just the page chrome. */
+    :root { --anim-nucleus:#ef5350; --anim-nucleus-glow:#ff7777; --anim-electron:#dce8ff; --anim-transfer:#ffd966; --anim-guide:#8fb8ff; --anim-shell-1:#7aaeff; --anim-shell-2:#8ed9a8; --anim-shell-3:#ffd966; --anim-shell-4:#ff9eb5; --anim-shell-5:#c4a0ff; --anim-shell-6:#ffb37a; }
+    html[data-theme="aurora"] { --anim-nucleus:#e879f9; --anim-nucleus-glow:#f0abfc; --anim-electron:#f3e8ff; --anim-transfer:#c084fc; --anim-guide:#d8b4fe; --anim-shell-1:#c084fc; --anim-shell-2:#818cf8; --anim-shell-3:#e879f9; --anim-shell-4:#f0abfc; --anim-shell-5:#a78bfa; --anim-shell-6:#d8b4fe; }
+    html[data-theme="ember"] { --anim-nucleus:#fb6b3b; --anim-nucleus-glow:#ffad75; --anim-electron:#ffeadb; --anim-transfer:#ffc15c; --anim-guide:#fb8b54; --anim-shell-1:#fb783c; --anim-shell-2:#ffc078; --anim-shell-3:#f6bd60; --anim-shell-4:#ff8a65; --anim-shell-5:#e9a06a; --anim-shell-6:#ffd0a1; }
+    html[data-theme="frost"] { --anim-nucleus:#2563c5; --anim-nucleus-glow:#60a5fa; --anim-electron:#17263b; --anim-transfer:#d97706; --anim-guide:#2563c5; --anim-shell-1:#2563c5; --anim-shell-2:#0e7490; --anim-shell-3:#b7791f; --anim-shell-4:#be5677; --anim-shell-5:#7053b5; --anim-shell-6:#b76532; }
+    html[data-theme="matrix"] { --anim-nucleus:#22c55e; --anim-nucleus-glow:#86efac; --anim-electron:#d7ffe0; --anim-transfer:#a3e635; --anim-guide:#4ade80; --anim-shell-1:#39e66b; --anim-shell-2:#86efac; --anim-shell-3:#bef264; --anim-shell-4:#4ade80; --anim-shell-5:#22c55e; --anim-shell-6:#a3e635; }
     html[data-theme] body { background:radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--ui-primary) 13%, var(--ui-bg)), var(--ui-bg) 90%) !important; color:var(--ui-text); transition:background .45s ease,color .45s ease; }
     html[data-theme] .card { background:var(--ui-card); border-color:var(--ui-border); box-shadow:0 30px 60px -18px #0005, inset 0 1px 3px #ffffff12, 0 0 0 1px var(--ui-border) inset; }
     html[data-theme] h1, html[data-theme] .lesson-section h2, html[data-theme] .lesson-section h3 { color:var(--ui-text); text-shadow:0 0 16px color-mix(in srgb,var(--ui-primary) 30%,transparent); }
@@ -620,10 +626,25 @@
   const $ = (id) => document.getElementById(id);
 
   const allowedThemes = ["midnight", "aurora", "ember", "frost", "matrix"];
+  const readCssColor = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  let nucleusColor = "#e03a3a", nucleusGlow = "#ff3a3a", electronColor = "#dce8ff";
+  let transferColor = "#ffd966", guideColor = "#8fb8ff";
+  let SHELL_COLORS = [], SHELL_GLOW = [];
+  const refreshAnimationPalette = () => {
+    nucleusColor = readCssColor("--anim-nucleus", "#e03a3a");
+    nucleusGlow = readCssColor("--anim-nucleus-glow", "#ff3a3a");
+    electronColor = readCssColor("--anim-electron", "#dce8ff");
+    transferColor = readCssColor("--anim-transfer", "#ffd966");
+    guideColor = readCssColor("--anim-guide", "#8fb8ff");
+    SHELL_COLORS = Array.from({length:6},(_,i)=>readCssColor("--anim-shell-"+(i+1), ["#7aaeff","#8ed9a8","#ffd966","#ff9eb5","#c4a0ff","#ffb37a"][i]));
+    SHELL_GLOW = SHELL_COLORS;
+  };
   const applyTheme = (name) => {
     if (!allowedThemes.includes(name)) return;
     document.documentElement.setAttribute("data-theme", name);
+    refreshAnimationPalette();
   };
+
   const initialTheme = new URLSearchParams(window.location.search).get("theme");
   applyTheme(initialTheme || "midnight");
   window.addEventListener("message", (event) => {
@@ -633,8 +654,7 @@
   const SHELL_NAMES = ["K", "L", "M", "N", "O", "P"];
   const BASE_SHELLS = [2, 8, 18, 32, 12, 2];
   const SHELL_RADII = [58, 96, 136, 178, 220, 262];
-  const SHELL_COLORS = ["#7aaeff", "#8ed9a8", "#ffd966", "#ff9eb5", "#c4a0ff", "#ffb37a"];
-  const SHELL_GLOW = ["#3f7fe0", "#3fa06e", "#d4a02e", "#c2597a", "#8e6bd9", "#c98a4a"];
+  // Shell colors are loaded from the active UMTECH theme.
   const ANGULAR_SPEEDS = [0.020, 0.016, 0.012, 0.009, 0.006, 0.004];
   const CENTERS = [{x:330,y:380,label:"DONOR · ⁷⁴W"},{x:930,y:380,label:"ACCEPTOR · ⁷⁴W"}];
   const atoms = [
@@ -665,8 +685,8 @@
 
   function drawNucleus(x,y) {
     const g=ctx.createRadialGradient(x-10,y-12,4,x,y,39);
-    g.addColorStop(0,"#ffaaaa"); g.addColorStop(.5,"#e03a3a"); g.addColorStop(1,"#8a0f0f");
-    ctx.save(); ctx.shadowColor="#ff3a3a"; ctx.shadowBlur=28;
+    g.addColorStop(0, nucleusGlow); g.addColorStop(.5, nucleusColor); g.addColorStop(1, nucleusColor);
+    ctx.save(); ctx.shadowColor=nucleusGlow; ctx.shadowBlur=28;
     ctx.beginPath(); ctx.arc(x,y,34,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
     ctx.shadowBlur=0; ctx.strokeStyle="#fff"; ctx.lineWidth=3.5;
     ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke();
@@ -703,7 +723,7 @@
     drawNucleus(c.x,c.y);
     atom.electrons.forEach(e=>{
       const r=SHELL_RADII[e.shell], x=c.x+Math.cos(e.angle)*r, y=c.y+Math.sin(e.angle)*r;
-      drawElectron(x,y,7.2,"#dce8ff");
+      drawElectron(x,y,7.2,electronColor);
     });
     ctx.save(); ctx.fillStyle="#aac4e8"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
     ctx.fillText(c.label,c.x,c.y+SHELL_RADII[5]+46); ctx.restore();
@@ -724,22 +744,22 @@
       const t=Math.min(1,(now-f.start)/f.duration);
       const ease=t*t*(3-2*t), x=f.x1+(f.x2-f.x1)*ease;
       const y=f.y1+(f.y2-f.y1)*ease-Math.sin(Math.PI*ease)*75;
-      ctx.save(); ctx.shadowColor="#ffd966"; ctx.shadowBlur=30;
-      ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fillStyle="#ffd96644"; ctx.fill(); ctx.restore();
-      drawElectron(x,y,10,"#ffd966");
+      ctx.save(); ctx.shadowColor=transferColor; ctx.shadowBlur=30;
+      ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fillStyle=transferColor+"44"; ctx.fill(); ctx.restore();
+      drawElectron(x,y,10,transferColor);
       return t<1;
     });
   }
   function draw() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const bg=ctx.createRadialGradient(630,350,30,630,350,900);
-    bg.addColorStop(0,"#14213a"); bg.addColorStop(.72,"#080e1b"); bg.addColorStop(1,"#03060d");
+    bg.addColorStop(0,readCssColor("--ui-primary-soft","#14213a")); bg.addColorStop(.72,readCssColor("--ui-canvas","#080e1b")); bg.addColorStop(1,readCssColor("--ui-bg","#03060d"));
     ctx.fillStyle=bg; ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.save(); ctx.strokeStyle="#5f8fd055"; ctx.lineWidth=2; ctx.setLineDash([8,12]);
+    ctx.save(); ctx.strokeStyle=guideColor+"55"; ctx.lineWidth=2; ctx.setLineDash([8,12]);
     ctx.beginPath(); ctx.moveTo(395,350); ctx.lineTo(865,350); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle="#8fb8ff"; ctx.beginPath(); ctx.moveTo(640,350); ctx.lineTo(625,342); ctx.lineTo(625,358); ctx.closePath(); ctx.fill();
-    ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#d5e4ff";
-    ctx.shadowColor="#3f6fb0"; ctx.shadowBlur=12; ctx.fillText("ELECTRON TRANSFER · TUNGSTEN (Z = 74)",630,34); ctx.restore();
+    ctx.fillStyle=guideColor; ctx.beginPath(); ctx.moveTo(640,350); ctx.lineTo(625,342); ctx.lineTo(625,358); ctx.closePath(); ctx.fill();
+    ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.fillStyle=readCssColor("--ui-text","#d5e4ff");
+    ctx.shadowColor=guideColor; ctx.shadowBlur=12; ctx.fillText("ELECTRON TRANSFER · TUNGSTEN (Z = 74)",630,34); ctx.restore();
     drawAtom(0); drawAtom(1); drawFlying();
   }
   function configText(atom) {
